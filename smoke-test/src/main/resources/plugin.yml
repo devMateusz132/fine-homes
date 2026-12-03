@@ -1,0 +1,12 @@
+name: FineHomesSmokeTest
+version: '${version}'
+main: pl.finehomes.smoke.SmokeTestPlugin
+api-version: '26.1'
+description: Test zgodności Fine Homes na prawdziwym serwerze (nie instaluj na serwerze produkcyjnym).
+depend: [FineHomes]
+softdepend: [ViaVersion]
+
+commands:
+  fhtest:
+    description: Sterowanie testem z botami (tylko z -Dfinehomes.e2e=true).
+    usage: /fhtest <tp|perm|damage|stop>

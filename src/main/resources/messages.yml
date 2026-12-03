@@ -1,0 +1,274 @@
+# ==============================================================
+#  Fine Homes - wiadomości
+#  Format: MiniMessage (https://docs.advntr.dev/minimessage/format)
+#  Po zmianach wpisz /finehomes reload.
+#
+#  Style (kolory zdefiniowane niżej w sekcji "styles"):
+#    <success> - sukces, <error> - błąd, <info> - informacja,
+#    <highlight> - wyróżnienie (nazwy, liczby), <muted> - tekst drugoplanowy
+#  Placeholdery są opisane przy wiadomościach, np. <home>, <player>, <world>.
+#  Wiadomość zaczynająca się od <no-prefix> jest wysyłana bez prefixu.
+#  Prefix i jego wygląd ustawisz w config.yml (plugin.prefix).
+#  Brakujące wpisy są uzupełniane automatycznie wartościami domyślnymi.
+# ==============================================================
+
+styles:
+  success: "#7CE38B"
+  error: "#FF6B6B"
+  info: "#C9D1D9"
+  highlight: "#FFD866"
+  muted: "#8B949E"
+
+general:
+  no-permission: "<error>Nie masz uprawnień do tej komendy."
+  players-only: "<error>Tej komendy może użyć tylko gracz."
+  # <player>
+  player-not-found: "<error>Nie znaleziono gracza <highlight><player></highlight>."
+  storage-error: "<error>Nie udało się zapisać zmian w bazie danych. Spróbuj ponownie za chwilę, a jeśli błąd się powtarza, zgłoś go administracji."
+  busy: "<error>Poprzednia zmiana Twoich domów jest jeszcze zapisywana. Spróbuj ponownie za chwilę."
+  internal-error: "<error>Wystąpił nieoczekiwany błąd. Szczegóły zapisano w konsoli serwera."
+
+usage:
+  sethome: '<error>Użycie: <highlight>/sethome \<nazwa></highlight>'
+  delhome: '<error>Użycie: <highlight>/delhome \<nazwa></highlight>'
+  home: '<error>Użycie: <highlight>/home \<nazwa></highlight> <muted>lub</muted> <highlight>/home \<gracz>:\<nazwa></highlight>'
+  renhome: '<error>Użycie: <highlight>/renhome \<stara> \<nowa></highlight>'
+  homes: '<error>Użycie: <highlight>/homes [gracz]</highlight>'
+  sharehome: '<error>Użycie: <highlight>/sharehome \<dom> \<gracz></highlight>'
+  unsharehome: '<error>Użycie: <highlight>/unsharehome \<dom> \<gracz></highlight>'
+  finehomes: '<error>Użycie: <highlight>/finehomes reload</highlight> <muted>lub</muted> <highlight>/finehomes backup</highlight>'
+
+name:
+  # <min>
+  too-short: "<error>Nazwa domu musi mieć co najmniej <highlight><min></highlight> znaków."
+  # <max>
+  too-long: "<error>Nazwa domu może mieć najwyżej <highlight><max></highlight> znaków."
+  invalid: "<error>Nazwa domu zawiera niedozwolone znaki. Użyj liter, cyfr, _ lub -."
+
+sethome:
+  # <home>, <world>, <x>, <y>, <z>, <count>, <limit>
+  success: "<success>Utworzono dom <highlight><home></highlight> w świecie <highlight><world></highlight> <muted>(<x>, <y>, <z>)</muted>. <muted>Domy: <count>/<limit></muted>"
+  # <home>
+  name-taken: "<error>Masz już dom o nazwie <highlight><home></highlight>. Wybierz inną nazwę lub usuń stary dom."
+  # <count>, <limit>
+  limit-reached: "<error>Osiągnięto limit domów <highlight>(<count>/<limit>)</highlight>. Usuń któryś dom, aby utworzyć nowy."
+  disabled: "<error>Tworzenie nowych domów jest obecnie wyłączone."
+  # <world>
+  world-blocked: "<error>W świecie <highlight><world></highlight> nie można ustawiać domów."
+
+home:
+  # <home>
+  not-found: "<error>Nie znaleziono domu <highlight><home></highlight> albo nie masz do niego dostępu."
+  # <home>, <options> (lista klikalnych domów)
+  ambiguous: "<info>Kilku graczy udostępniło Ci dom <highlight><home></highlight>. Wybierz właściwy: <options>"
+  # <option> (zapis właściciel:nazwa)
+  ambiguous-option: "<highlight><u><option></u></highlight>"
+  ambiguous-separator: "<muted>, </muted>"
+  # <player>
+  unknown-owner: "<error>Nie znaleziono gracza <highlight><player></highlight>."
+  # <home>
+  not-owner: "<error>Dom <highlight><home></highlight> nie należy do Ciebie. Możesz się do niego teleportować, ale zarządza nim tylko właściciel."
+  no-homes: "<info>Nie masz jeszcze żadnego domu. Ustaw go komendą <highlight>/sethome <nazwa></highlight>."
+
+delhome:
+  # <home>
+  success: "<success>Usunięto dom <highlight><home></highlight>."
+  # <home>, <count> (liczba graczy, którzy stracili dostęp)
+  success-with-shares: "<success>Usunięto dom <highlight><home></highlight>. Dostęp stracili też gracze, którym był udostępniony: <highlight><count></highlight>."
+  # <home>, <owner>
+  success-other: "<success>Usunięto dom <highlight><home></highlight> gracza <highlight><owner></highlight>."
+  # <home>, <seconds>, <confirm> (przycisk)
+  confirm: "<info>Na pewno usunąć dom <highlight><home></highlight>? Wpisz komendę ponownie w ciągu <highlight><seconds> s</highlight> lub kliknij <confirm>"
+  confirm-button: "<error><b>[Usuń]</b></error>"
+  # <home>
+  confirm-hover: "<error>Kliknij, aby usunąć dom <home>"
+
+renhome:
+  # <old>, <home>
+  success: "<success>Zmieniono nazwę domu <highlight><old></highlight> na <highlight><home></highlight>."
+  same-name: "<error>Dom ma już taką nazwę."
+  # <home>
+  name-taken: "<error>Masz już dom o nazwie <highlight><home></highlight>."
+
+teleport:
+  # <home>, <seconds>
+  warmup: "<info>Teleportacja do <highlight><home></highlight> za <highlight><seconds> s</highlight>. Nie ruszaj się."
+  # <home>, <seconds>
+  action-bar: "<info>Teleportacja do <highlight><home></highlight> za <highlight><seconds> s</highlight>"
+  # <home>, <seconds>
+  boss-bar: "<info>Teleportacja do <highlight><home></highlight>: <seconds> s"
+  # <home>
+  success: "<success>Przeniesiono do domu <highlight><home></highlight>."
+  # <home>, <owner>
+  success-shared: "<success>Przeniesiono do domu <highlight><home></highlight> gracza <highlight><owner></highlight>."
+  cancelled-move: "<error>Teleportacja anulowana, bo się poruszyłeś."
+  cancelled-damage: "<error>Teleportacja anulowana, bo otrzymałeś obrażenia."
+  cancelled-other: "<error>Teleportacja anulowana."
+  # <seconds>
+  cooldown: "<error>Następna teleportacja będzie możliwa za <highlight><seconds> s</highlight>."
+  already-teleporting: "<error>Trwa już odliczanie do teleportacji."
+  # <world>
+  world-missing: "<error>Świat <highlight><world></highlight>, w którym jest ten dom, nie istnieje lub nie jest załadowany."
+  # <world>
+  world-blocked: "<error>Teleportacja do świata <highlight><world></highlight> jest zablokowana."
+  unsafe: "<error>Miejsce teleportacji jest niebezpieczne i w pobliżu nie ma bezpiecznego miejsca. Teleportację anulowano."
+  failed: "<error>Teleportacja nie powiodła się. Spróbuj ponownie."
+  home-gone: "<error>Ten dom został usunięty. Teleportację anulowano."
+  no-access: "<error>Nie masz już dostępu do tego domu. Teleportację anulowano."
+
+homes:
+  # <count>, <limit>
+  header: "<info>Twoje domy <muted>(<count>/<limit>)</muted>:"
+  # <player>, <count>, <limit>
+  header-other: "<info>Domy gracza <highlight><player></highlight> <muted>(<count>/<limit>)</muted>:"
+  empty: "<info>Nie masz jeszcze żadnego domu. Ustaw go komendą <highlight>/sethome <nazwa></highlight>."
+  # <player>
+  empty-other: "<info>Gracz <highlight><player></highlight> nie ma żadnych domów."
+  # Dom własny, nieudostępniony. <home>, <world>
+  entry: "<no-prefix> <muted>•</muted> <home> <muted>(<world>)</muted>"
+  # Dom własny, udostępniony. <home>, <world>, <recipients>
+  entry-shared: "<no-prefix> <muted>•</muted> <home> <muted>(<world>)</muted> <muted>-</muted> <info>Udostępniono: <recipients>"
+  # Dom własny, udostępniony (tryb COUNT). <home>, <world>, <count>
+  entry-shared-count: "<no-prefix> <muted>•</muted> <home> <muted>(<world>)</muted> <muted>-</muted> <info>Udostępniono: <highlight><count></highlight> os."
+  # <count>
+  shared-header: "<no-prefix><info>Udostępnione Tobie <muted>(<count>)</muted>:"
+  # <player>, <count>
+  shared-header-other: "<no-prefix><info>Udostępnione graczowi <highlight><player></highlight> <muted>(<count>)</muted>:"
+  # Dom udostępniony przez innego gracza. <home>, <tag>, <world>, <owner>
+  shared-entry: "<no-prefix> <muted>•</muted> <home> <tag> <muted>(<world>)</muted> <muted>-</muted> <info>Właściciel: <highlight><owner></highlight>"
+  # Jak wyżej, gdy pokazywanie właściciela jest wyłączone. <home>, <tag>, <world>
+  shared-entry-no-owner: "<no-prefix> <muted>•</muted> <home> <tag> <muted>(<world>)</muted>"
+  # Dopisek dla administratora z finehomes.admin.viewshares. <recipients>
+  recipients-suffix: " <muted>| Udostępniono: <recipients></muted>"
+  # Nazwa domu na liście (klikalna). <home>
+  home-name: "<highlight><home></highlight>"
+  # <home>, <world>, <x>, <y>, <z>
+  hover: "<info>Kliknij, aby przenieść się do <highlight><home></highlight><newline><muted><world>: <x>, <y>, <z></muted>"
+  # <home>, <world>, <x>, <y>, <z>
+  hover-no-teleport: "<info>Dom <highlight><home></highlight><newline><muted><world>: <x>, <y>, <z></muted>"
+  # <world>
+  world-unavailable: "<error><world>, niedostępny</error>"
+  # <player>
+  recipient: "<highlight><player></highlight>"
+  recipient-separator: "<muted>, </muted>"
+  # <count>
+  recipients-more: "<muted> +<count></muted>"
+  unlimited: "∞"
+  # Limit gracza offline (uprawnienia graczy offline nie są dostępne).
+  limit-unknown: "?"
+  hint: "<no-prefix><muted>Kliknij nazwę domu, aby się do niego przenieść.</muted>"
+
+share:
+  # <home>, <player>
+  success: "<success>Udostępniono dom <highlight><home></highlight> graczowi <highlight><player></highlight>."
+  # <owner>, <home> (klikalna nazwa)
+  target-notify: "<info>Gracz <highlight><owner></highlight> udostępnił Ci dom <home>. Znajdziesz go na liście <highlight>/homes</highlight>."
+  # <home>, <player>
+  already-shared: "<error>Dom <highlight><home></highlight> jest już udostępniony graczowi <highlight><player></highlight>."
+  self: "<error>Nie możesz udostępnić domu samemu sobie."
+  # <limit>
+  limit: "<error>Ten dom jest już udostępniony maksymalnej liczbie graczy (<highlight><limit></highlight>)."
+  disabled: "<error>Udostępnianie domów jest wyłączone."
+  # <player>
+  offline-disabled: "<error>Gracz <highlight><player></highlight> jest offline. Udostępniać można tylko graczom online."
+
+unshare:
+  # <home>, <player>
+  success: "<success>Odebrano graczowi <highlight><player></highlight> dostęp do domu <highlight><home></highlight>."
+  # <owner>, <home>
+  target-notify: "<info>Gracz <highlight><owner></highlight> odebrał Ci dostęp do domu <highlight><home></highlight>."
+  # <home>, <player>
+  not-shared: "<error>Dom <highlight><home></highlight> nie jest udostępniony graczowi <highlight><player></highlight>."
+
+admin:
+  # <millis>
+  reload-success: "<success>Przeładowano konfigurację i wiadomości w <highlight><millis> ms</highlight>. Domy i udostępnienia pozostały bez zmian."
+  # <count>
+  reload-warnings: "<info>Konfiguracja zawiera <highlight><count></highlight> poprawionych wartości. Szczegóły w konsoli serwera."
+  # <reason>
+  reload-failed: "<error>Przeładowanie nie powiodło się: <reason>. Nadal działa poprzednia konfiguracja."
+  backup-started: "<info>Tworzę kopię zapasową bazy danych..."
+  # <file>
+  backup-success: "<success>Utworzono kopię zapasową: <highlight><file></highlight>"
+  backup-failed: "<error>Nie udało się utworzyć kopii zapasowej. Szczegóły w konsoli serwera."
+  # <version>
+  help:
+    - "<no-prefix><highlight>Fine Homes</highlight> <muted>v<version></muted>"
+    - "<no-prefix> <muted>•</muted> <highlight>/finehomes reload</highlight> <muted>- przeładowanie konfiguracji i wiadomości</muted>"
+    - "<no-prefix> <muted>•</muted> <highlight>/finehomes backup</highlight> <muted>- kopia zapasowa bazy danych</muted>"
+
+gui:
+  disabled: "<error>Menu domów jest wyłączone."
+  # <page>, <pages>
+  title-homes: "Domy <dark_gray>(<page>/<pages>)</dark_gray>"
+  # <home>
+  title-manage: "Dom: <home>"
+  # <home>, <page>, <pages>
+  title-shares: "Dostęp: <home> <dark_gray>(<page>/<pages>)</dark_gray>"
+  # <home>
+  title-confirm: "Usunąć dom <home>?"
+  own-home:
+    # <home>
+    name: "<highlight><b><home></b></highlight>"
+    # <world>, <x>, <y>, <z>, <count> (liczba odbiorców)
+    lore:
+      - "<muted>Świat: <info><world></info></muted>"
+      - "<muted>Pozycja: <info><x>, <y>, <z></info></muted>"
+      - "<muted>Udostępniono: <info><count></info> os.</muted>"
+    # <recipients>
+    recipients: "<muted>Odbiorcy: <info><recipients></info></muted>"
+    actions:
+      - ""
+      - "<success>Lewy klik</success> <muted>- teleportacja</muted>"
+      - "<highlight>Prawy klik</highlight> <muted>- zarządzanie</muted>"
+  shared-home:
+    # <home>, <tag>
+    name: "<aqua><b><home></b></aqua> <tag>"
+    # <owner>, <world>, <x>, <y>, <z>
+    lore:
+      - "<muted>Właściciel: <info><owner></info></muted>"
+      - "<muted>Świat: <info><world></info></muted>"
+      - "<muted>Pozycja: <info><x>, <y>, <z></info></muted>"
+    actions:
+      - ""
+      - "<success>Kliknij</success> <muted>- teleportacja</muted>"
+  # <world>
+  unavailable-world:
+    - "<error>Świat <world> jest niedostępny.</error>"
+  empty:
+    name: "<info>Brak domów"
+    lore:
+      - "<muted>Ustaw dom komendą /sethome <nazwa></muted>"
+  previous-page: "<info>« Poprzednia strona"
+  next-page: "<info>Następna strona »"
+  close: "<error>Zamknij"
+  back: "<info>« Wróć"
+  info:
+    name: "<highlight>Twoje domy"
+    # <count>, <limit>, <shared>
+    lore:
+      - "<muted>Własne: <info><count>/<limit></info></muted>"
+      - "<muted>Udostępnione Tobie: <info><shared></info></muted>"
+  manage:
+    teleport: "<success>Teleportuj"
+    rename: "<highlight>Zmień nazwę"
+    share: "<aqua>Udostępnij graczowi"
+    shares: "<info>Zarządzaj dostępem"
+    # <count>
+    shares-lore:
+      - "<muted>Odbiorców: <info><count></info></muted>"
+      - "<muted>Kliknij, aby odebrać komuś dostęp.</muted>"
+    delete: "<error>Usuń dom"
+  confirm:
+    accept: "<error><b>Usuń</b>"
+    cancel: "<info>Anuluj"
+  share-entry:
+    # <player>
+    name: "<highlight><player>"
+    lore:
+      - "<muted>Kliknij, aby odebrać dostęp.</muted>"
+  shares-empty: "<muted>Ten dom nie jest nikomu udostępniony."
+  # <home> - wiadomość na czacie z podpowiedzią komendy (kliknięcie wpisuje komendę)
+  rename-prompt: "<info>Kliknij tutaj i dopisz nową nazwę domu <highlight><home></highlight>."
+  # <home>
+  share-prompt: "<info>Kliknij tutaj i dopisz nick gracza, któremu chcesz udostępnić dom <highlight><home></highlight>."

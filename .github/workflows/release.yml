@@ -1,0 +1,78 @@
+name: Wydanie
+
+# Nowa wersja:
+#   1. zmień version w gradle.properties i dopisz sekcję w CHANGELOG.md,
+#   2. git tag -a v1.2.3 -m "Fine Homes 1.2.3" && git push origin v1.2.3
+# Workflow przechodzi testy na wszystkich serwerach Paper/Purpur i dopiero wtedy
+# publikuje FineHomes.jar w GitHub Releases z opisem z CHANGELOG.md.
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  zgodnosc:
+    name: Zgodność
+    uses: ./.github/workflows/compat.yml
+
+  release:
+    name: Publikacja
+    needs: zgodnosc
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      # Podstawowa pamięć podręczna (MIT, na actions/cache) - bez zamkniętego "gradle-actions-caching",
+      # którego używanie oznacza akceptację osobnych warunków Gradle.
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+
+      - name: Wersja z tagu
+        id: version
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Tag musi mieć postać vX.Y.Z, jest: $GITHUB_REF_NAME"; exit 1
+          fi
+          PROJECT_VERSION="$(grep '^version=' gradle.properties | cut -d= -f2 | tr -d '[:space:]')"
+          if [ "$VERSION" != "$PROJECT_VERSION" ]; then
+            echo "Tag $GITHUB_REF_NAME nie zgadza się z version=$PROJECT_VERSION w gradle.properties"; exit 1
+          fi
+          echo "name=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Build i testy
+        run: ./gradlew clean build --console=plain
+
+      - name: Sprawdzenie pliku pluginu
+        run: |
+          unzip -p build/libs/FineHomes.jar plugin.yml | grep -q "version: '${{ steps.version.outputs.name }}'"
+          (cd build/libs && sha256sum FineHomes.jar > FineHomes.jar.sha256 && cat FineHomes.jar.sha256)
+
+      - name: Publikacja w GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.name }}
+        run: |
+          # Opis wydania: sekcja tej wersji z CHANGELOG.md.
+          awk -v version="$VERSION" '
+            $0 ~ "^## \\[" version "\\]" { found = 1; next }
+            found && /^## \[/ { exit }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          if [ -s notes.md ]; then NOTES=(--notes-file notes.md); else NOTES=(--generate-notes); fi
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" build/libs/FineHomes.jar build/libs/FineHomes.jar.sha256 --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" build/libs/FineHomes.jar build/libs/FineHomes.jar.sha256 \
+              --title "Fine Homes $VERSION" --latest "${NOTES[@]}"
+          fi

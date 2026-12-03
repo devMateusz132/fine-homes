@@ -1,0 +1,21 @@
+# Historia zmian
+
+Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje według [Semantic Versioning](https://semver.org/lang/pl/).
+
+## [1.0.0] - 2026-12-03
+
+Pierwsze wydanie.
+
+### Dodano
+- Domy graczy: `/sethome`, `/delhome`, `/home`, `/renhome`, `/homes` z aliasami `/sh`, `/dh`, `/h`, `/rh`.
+- Teleportacja między światami i wymiarami (Overworld, Nether, End) z odliczaniem, anulowaniem po ruchu (obrót kamerą nie anuluje), obrażeniach i wyjściu z serwera oraz z cooldownem tylko po udanej teleportacji.
+- Udostępnianie domów (`/sharehome`, `/unsharehome`) przypisane do UUID, także graczom offline. Właściciel widzi na liście, komu udostępnił dom, a odbiorca widzi dom z oznaczeniem `[shared]` i nickiem właściciela.
+- Zapis `właściciel:nazwa` do jednoznacznego wskazania udostępnionego domu.
+- Bezpieczne miejsce teleportacji: kontrola wnętrza bloków, przestrzeni nad głową, podłoża, lawy, ognia i pustki oraz szukanie najbliższego bezpiecznego miejsca w ograniczonym promieniu.
+- Menu domów (`/homegui`) z paginacją, zarządzaniem domem i udostępnieniami.
+- Limity domów z uprawnień `finehomes.limit.<liczba>`, `finehomes.limit.unlimited` i `finehomes.limit.bypass`.
+- Ograniczenia światów (czarna lub biała lista) dla ustawiania domów i teleportacji.
+- SQLite z migracjami schematu, automatycznymi kopiami zapasowymi i ręczną kopią (`/finehomes backup`).
+- Pełna konfiguracja w `config.yml` i wszystkie teksty w `messages.yml` (MiniMessage, domyślnie po polsku), przeładowanie bez restartu (`/finehomes reload`).
+- Lekkie, wyłączalne efekty: dźwięki, jednorazowe cząsteczki, pasek akcji, opcjonalny pasek bossa.
+- Testy jednostkowe, test na prawdziwych serwerach Paper i Purpur 26.1-26.3 oraz test z botami-graczami w GitHub Actions.

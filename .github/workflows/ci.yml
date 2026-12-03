@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build i testy (API ${{ matrix.api }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Najstarsze wspierane API (domyślne w gradle.properties) oraz nowsze linie 26.x.
+        api: ["26.1.2.build.74-stable", "26.2.build.135-stable", "26.3.build.273-stable"]
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+
+      # Podstawowa pamięć podręczna (MIT, na actions/cache) - bez zamkniętego "gradle-actions-caching",
+      # którego używanie oznacza akceptację osobnych warunków Gradle.
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+
+      - name: Kompilacja i testy jednostkowe
+        run: ./gradlew clean build --console=plain -PpaperApiVersion=${{ matrix.api }}
+
+      - name: Raport testów przy błędzie
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: raport-testow-${{ matrix.api }}
+          path: build/reports/tests/
+
+      - name: FineHomes.jar
+        if: matrix.api == '26.1.2.build.74-stable'
+        uses: actions/upload-artifact@v7
+        with:
+          name: FineHomes
+          path: build/libs/FineHomes.jar
+
+  zgodnosc:
+    name: Zgodność
+    needs: build
+    uses: ./.github/workflows/compat.yml

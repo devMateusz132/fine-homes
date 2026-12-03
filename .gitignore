@@ -1,0 +1,11 @@
+.gradle/
+build/
+out/
+.idea/
+*.iml
+.vscode/
+run/
+test-server/
+node_modules/
+e2e/node_modules/
+*.log

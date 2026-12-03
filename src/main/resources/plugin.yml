@@ -1,0 +1,144 @@
+name: FineHomes
+version: '${version}'
+main: pl.finehomes.FineHomesPlugin
+api-version: '26.1'
+description: Domy graczy z udostępnianiem, bezpieczną teleportacją między wymiarami i GUI.
+author: devMateusz132
+website: https://github.com/devMateusz132/fine-homes
+prefix: FineHomes
+
+# Uprawnienia komend sprawdza plugin przy każdym wywołaniu (komunikat z messages.yml),
+# a komendy bez uprawnień są ukrywane na liście komend i w podpowiedziach gracza.
+commands:
+  sethome:
+    description: Tworzy dom w Twojej aktualnej lokalizacji.
+    usage: /sethome <nazwa>
+    aliases: [sh]
+  delhome:
+    description: Usuwa dom.
+    usage: /delhome <nazwa>
+    aliases: [dh]
+  home:
+    description: Teleportuje do domu (własnego lub udostępnionego).
+    usage: /home <nazwa> | /home <gracz>:<nazwa>
+    aliases: [h]
+  renhome:
+    description: Zmienia nazwę domu.
+    usage: /renhome <stara> <nowa>
+    aliases: [rh]
+  homes:
+    description: Wyświetla listę domów.
+    usage: /homes [gracz]
+  sharehome:
+    description: Udostępnia dom innemu graczowi.
+    usage: /sharehome <dom> <gracz>
+  unsharehome:
+    description: Odbiera graczowi dostęp do domu.
+    usage: /unsharehome <dom> <gracz>
+  homegui:
+    description: Otwiera menu domów.
+    usage: /homegui
+    aliases: [hgui]
+  finehomes:
+    description: Polecenia administracyjne Fine Homes.
+    usage: /finehomes [reload|backup]
+
+permissions:
+  finehomes.*:
+    description: Pełny dostęp do Fine Homes.
+    default: op
+    children:
+      finehomes.user: true
+      finehomes.admin: true
+  finehomes.user:
+    description: Podstawowe funkcje dla graczy.
+    default: true
+    children:
+      finehomes.sethome: true
+      finehomes.delhome: true
+      finehomes.home: true
+      finehomes.rename: true
+      finehomes.homes: true
+      finehomes.share: true
+      finehomes.unshare: true
+      finehomes.gui: true
+  finehomes.admin:
+    description: Zarządzanie pluginem i domami innych graczy.
+    default: op
+    children:
+      finehomes.homes.others: true
+      finehomes.limit.bypass: true
+      finehomes.teleport.bypass: true
+      finehomes.cooldown.bypass: true
+      finehomes.admin.reload: true
+      finehomes.admin.backup: true
+      finehomes.admin.delete: true
+      finehomes.admin.viewshares: true
+      finehomes.admin.teleport: true
+
+  finehomes.sethome:
+    description: Tworzenie domów.
+    default: true
+  finehomes.delhome:
+    description: Usuwanie własnych domów.
+    default: true
+  finehomes.home:
+    description: Teleportacja do domów.
+    default: true
+  finehomes.rename:
+    description: Zmiana nazw domów.
+    default: true
+  finehomes.homes:
+    description: Wyświetlanie własnych domów.
+    default: true
+  finehomes.homes.others:
+    description: Wyświetlanie domów innych graczy.
+    default: op
+  finehomes.share:
+    description: Udostępnianie domów.
+    default: true
+  finehomes.unshare:
+    description: Odbieranie udostępnienia.
+    default: true
+  finehomes.gui:
+    description: Menu domów (/homegui).
+    default: true
+
+  finehomes.limit.5:
+    description: Limit 5 domów.
+    default: false
+  finehomes.limit.10:
+    description: Limit 10 domów.
+    default: false
+  finehomes.limit.25:
+    description: Limit 25 domów.
+    default: false
+  finehomes.limit.unlimited:
+    description: Nielimitowane domy.
+    default: false
+  finehomes.limit.bypass:
+    description: Omijanie limitu domów.
+    default: op
+
+  finehomes.teleport.bypass:
+    description: Omijanie opóźnienia teleportacji.
+    default: op
+  finehomes.cooldown.bypass:
+    description: Omijanie cooldownu teleportacji.
+    default: op
+
+  finehomes.admin.reload:
+    description: Przeładowywanie pluginu (/finehomes reload).
+    default: op
+  finehomes.admin.backup:
+    description: Ręczna kopia zapasowa bazy (/finehomes backup).
+    default: op
+  finehomes.admin.delete:
+    description: Zarządzanie cudzymi domami (usuwanie, zmiana nazwy, odbieranie dostępu).
+    default: op
+  finehomes.admin.viewshares:
+    description: Podgląd wszystkich udostępnień.
+    default: op
+  finehomes.admin.teleport:
+    description: Teleportacja do dowolnego domu (/home gracz:nazwa).
+    default: op

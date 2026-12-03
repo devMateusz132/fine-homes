@@ -1,0 +1,193 @@
+# ==============================================================
+#  Fine Homes - konfiguracja główna
+#  Po zmianach wpisz /finehomes reload (restart nie jest potrzebny).
+#  Wszystkie teksty wiadomości znajdują się w pliku messages.yml.
+#  Formatowanie tekstów: MiniMessage (https://docs.advntr.dev/minimessage/format)
+# ==============================================================
+
+plugin:
+  # Nazwa pluginu wyświetlana na czacie (w prefixie jako <name>).
+  display-name: "Fine Homes"
+  prefix:
+    # false wyłącza prefix we wszystkich wiadomościach.
+    enabled: true
+    # Wygląd prefixu (kolory i format). <name> to display-name.
+    format: "<dark_gray>[</dark_gray><gradient:#4FC3F7:#81C784><name></gradient><dark_gray>]</dark_gray> "
+  # Szczegółowe logi w konsoli: operacje na bazie, teleportacje, przeładowania.
+  debug: false
+
+limits:
+  # false blokuje tworzenie nowych domów wszystkim graczom (istniejące domy działają dalej).
+  creation-enabled: true
+  # Domyślny limit domów gracza bez uprawnienia finehomes.limit.<liczba>. -1 oznacza brak limitu.
+  default: 3
+  # Limity z uprawnień:
+  #   finehomes.limit.<liczba>    - np. finehomes.limit.5, finehomes.limit.10, finehomes.limit.40
+  #   finehomes.limit.unlimited   - brak limitu
+  #   finehomes.limit.bypass      - omijanie limitu (domyślnie OP)
+  # Gdy gracz ma kilka uprawnień limitujących, obowiązuje najwyższy limit.
+
+names:
+  min-length: 1
+  max-length: 16
+  # Dozwolone znaki nazwy (wyrażenie regularne dla JEDNEGO znaku).
+  # Domyślnie: litery (także polskie), cyfry, podkreślnik i myślnik.
+  # Dwukropek, spacje i nawiasy kwadratowe są zawsze zabronione, bo dwukropek służy
+  # do zapisu właściciel:dom, a [shared] jest tylko oznaczeniem na liście.
+  allowed-characters: "[\\p{L}\\p{N}_-]"
+  # Nazwy domów są unikalne w obrębie właściciela i nie rozróżniają wielkości liter
+  # ("Baza" i "baza" to ta sama nazwa). Ta zasada jest stała, bo chroni spójność bazy danych.
+
+sharing:
+  # false całkowicie wyłącza udostępnianie (istniejące udostępnienia zostają w bazie,
+  # ale nie dają dostępu, dopóki opcja jest wyłączona).
+  enabled: true
+  # Maksymalna liczba graczy, którym można udostępnić jeden dom. -1 oznacza brak limitu.
+  max-recipients: 10
+  # Udostępnianie graczom offline, których UUID jest znane (byli już na serwerze).
+  allow-offline-players: true
+  # Powiadomienie gracza online, który otrzymał lub stracił dostęp.
+  notify-target: true
+  display:
+    # Oznaczenie domu udostępnionego przez kogoś innego. Tylko wizualne, nie jest częścią nazwy.
+    shared-tag: "<aqua>[shared]</aqua>"
+    # Pokazywanie właściciela przy domach udostępnionych.
+    show-owner: true
+    # Pokazywanie właścicielowi, komu udostępnił dom. false ukrywa informacje o odbiorcach.
+    show-recipients: true
+    # NAMES - lista nicków odbiorców, COUNT - tylko liczba odbiorców.
+    recipients-mode: NAMES
+    # Ile nicków pokazać w jednej linii. Pozostali jako "+N".
+    max-names: 10
+  # Formaty linii listy (/homes) ustawisz w messages.yml w sekcji "homes".
+
+teleport:
+  # Czas oczekiwania przed teleportacją (sekundy). 0 oznacza natychmiastową teleportację.
+  warmup-seconds: 3
+  # Cooldown po udanej teleportacji (sekundy). 0 wyłącza cooldown.
+  cooldown-seconds: 10
+  # Anulowanie teleportacji po poruszeniu się. Samo obracanie kamerą nigdy jej nie anuluje.
+  cancel-on-move: true
+  # Próg wykrywania ruchu w blokach (odległość od miejsca startu odliczania).
+  move-threshold: 0.5
+  # Anulowanie po otrzymaniu obrażeń.
+  cancel-on-damage: true
+  # true - wyjście z serwera anuluje teleportację.
+  # false - teleportacja zostaje dokończona przy wyjściu (gracz pojawi się w domu po powrocie).
+  cancel-on-quit: true
+  # Pominięcie odliczania: uprawnienie finehomes.teleport.bypass.
+  # Pominięcie cooldownu: uprawnienie finehomes.cooldown.bypass.
+
+# Efekty są lekkie i jednorazowe: bez ciągłych animacji cząsteczek podczas odliczania.
+effects:
+  # Odliczanie na pasku akcji (aktualizacja raz na sekundę).
+  action-bar: true
+  # Pasek bossa z postępem teleportacji.
+  boss-bar:
+    enabled: false
+    # PINK, BLUE, RED, GREEN, YELLOW, PURPLE, WHITE
+    color: BLUE
+    # PROGRESS, NOTCHED_6, NOTCHED_10, NOTCHED_12, NOTCHED_20
+    overlay: PROGRESS
+  # Dźwięki słyszy tylko teleportowany gracz. Nazwy dźwięków: klucze Minecrafta.
+  sounds:
+    start:
+      enabled: true
+      sound: "block.note_block.chime"
+      volume: 0.6
+      pitch: 1.2
+    finish:
+      enabled: true
+      sound: "entity.enderman.teleport"
+      volume: 0.7
+      pitch: 1.0
+    cancel:
+      enabled: true
+      sound: "block.note_block.bass"
+      volume: 0.6
+      pitch: 0.8
+  # Jednorazowy błysk cząsteczek w miejscu startu i przybycia.
+  particles:
+    enabled: true
+    # Typ cząsteczki bez dodatkowych danych, np. PORTAL, REVERSE_PORTAL, END_ROD, WITCH.
+    type: PORTAL
+    # Liczba cząsteczek (0-100). Mniejsza wartość oznacza mniejsze obciążenie klientów.
+    count: 16
+
+safe-location:
+  # Sprawdzanie bezpieczeństwa miejsca teleportacji. false teleportuje dokładnie w zapisane miejsce.
+  enabled: true
+  # Szukanie bezpiecznego miejsca w pobliżu, gdy zapisane miejsce jest niebezpieczne.
+  # false anuluje wtedy teleportację z komunikatem.
+  search-nearby: true
+  # Maksymalny promień poszukiwań w poziomie (bloki, 0-16). Ładowane są tylko chunki w tym promieniu.
+  search-radius: 3
+  # Zakres poszukiwań w pionie (bloki w górę i w dół, 0-16).
+  vertical-range: 4
+  # Sprawdzanie wolnej przestrzeni na głowę gracza.
+  check-headroom: true
+  # Sprawdzanie podłoża pod stopami.
+  check-ground: true
+  # Blokowanie teleportacji do lawy, ognia i innych niebezpiecznych bloków z listy niżej.
+  block-dangerous: true
+  # Blokowanie teleportacji nad pustkę (brak jakiegokolwiek bloku pod graczem).
+  block-void: true
+  dangerous-blocks:
+    - LAVA
+    - FIRE
+    - SOUL_FIRE
+    - MAGMA_BLOCK
+    - CAMPFIRE
+    - SOUL_CAMPFIRE
+    - CACTUS
+    - SWEET_BERRY_BUSH
+    - WITHER_ROSE
+    - POWDER_SNOW
+    - NETHER_PORTAL
+    - END_PORTAL
+    - END_GATEWAY
+
+worlds:
+  # Ograniczenia ustawiania domów.
+  sethome:
+    # BLACKLIST - zablokowane są światy z listy, WHITELIST - dozwolone są tylko światy z listy.
+    mode: BLACKLIST
+    worlds: []
+  # Ograniczenia teleportacji do domów.
+  teleport:
+    mode: BLACKLIST
+    worlds: []
+
+homes:
+  # Wymaganie potwierdzenia przed usunięciem domu (ponowne /delhome albo kliknięcie w czacie).
+  delete-confirmation: false
+  # Czas na potwierdzenie (sekundy).
+  confirmation-seconds: 15
+
+gui:
+  # Menu domów (/homegui).
+  enabled: true
+  # true - /homes otwiera menu zamiast listy na czacie (/homes <gracz> nadal pokazuje czat).
+  open-on-homes-command: false
+  # Pokazywanie nicków odbiorców w opisie własnego domu (zawsze widać ich liczbę).
+  show-recipient-names: true
+  max-recipient-names: 8
+  # Przedmioty w menu (nazwy materiałów Minecrafta).
+  items:
+    own-home: RED_BED
+    shared-home: LIGHT_BLUE_BED
+    unavailable-home: BARRIER
+
+storage:
+  # Obsługiwany system: SQLITE.
+  type: SQLITE
+  sqlite:
+    # Plik bazy w folderze pluginu. Zmiana wymaga restartu serwera.
+    file: "homes.db"
+  backups:
+    # Automatyczne kopie zapasowe w folderze plugins/FineHomes/backups.
+    enabled: true
+    # Odstęp między kopiami (minuty, minimum 5).
+    interval-minutes: 360
+    # Ile najnowszych kopii przechowywać.
+    keep: 10
