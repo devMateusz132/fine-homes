@@ -39,10 +39,7 @@ final class UnshareHomeCommand extends FineCommand {
             return;
         }
         Home home = found.home();
-        Optional<UUID> target = recipientByName(home, args[1]);
-        if (target.isEmpty()) {
-            target = plugin.directory().findByName(args[1]);
-        }
+        Optional<UUID> target = resolveRecipient(home, args[1]);
         if (target.isEmpty()) {
             messages().send(player, MessageKey.PLAYER_NOT_FOUND, Placeholders.text("player", args[1]));
             return;
@@ -50,11 +47,23 @@ final class UnshareHomeCommand extends FineCommand {
         plugin.actions().unshare(player, home, target.get(), () -> { });
     }
 
-    /** Odbiorca wyszukany po aktualnym nicku spośród osób z dostępem do domu. */
-    private Optional<UUID> recipientByName(Home home, String name) {
-        return home.sharedWith().stream()
+    /**
+     * Odbiorca po nicku. Najpierw obecny właściciel nicku (najnowsze wejście na serwer), potem jedyny
+     * odbiorca o takim wyświetlanym nicku. Dzięki temu po przejęciu nicku przez innego gracza
+     * nie zostanie przypadkiem odebrany dostęp niewłaściwej osobie.
+     */
+    private Optional<UUID> resolveRecipient(Home home, String name) {
+        Optional<UUID> current = plugin.directory().findByName(name);
+        if (current.isPresent() && home.isSharedWith(current.get())) {
+            return current;
+        }
+        List<UUID> matching = home.sharedWith().stream()
                 .filter(uuid -> plugin.directory().displayName(uuid).equalsIgnoreCase(name))
-                .findFirst();
+                .toList();
+        if (matching.size() == 1) {
+            return Optional.of(matching.getFirst());
+        }
+        return current;
     }
 
     @Override

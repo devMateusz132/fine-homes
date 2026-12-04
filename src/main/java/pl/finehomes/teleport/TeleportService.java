@@ -49,8 +49,15 @@ public final class TeleportService {
     private final Executor mainThread;
     private final DebugLog debug;
     private final Logger logger;
+    /** Jak długo czeka teleportacja przerwana wyjściem gracza (przy {@code cancel-on-quit: false}). */
+    private static final long RESUME_WINDOW_MS = 10 * 60 * 1000L;
+
+    private record ResumeEntry(UUID homeId, String homeName, HomeResolver.Access access, long expiresAt) {
+    }
+
     private final CooldownTracker cooldowns = new CooldownTracker(System::currentTimeMillis);
     private final Map<UUID, PendingTeleport> pending = new HashMap<>();
+    private final Map<UUID, ResumeEntry> resumeOnJoin = new HashMap<>();
 
     public TeleportService(Plugin plugin, HomeRegistry registry, PlayerDirectory directory, SafeLocationFinder finder,
                            TeleportEffects effects, MessageService messages, Supplier<PluginSettings> settings,
@@ -120,6 +127,13 @@ public final class TeleportService {
             pending.remove(teleport.playerId, teleport);
             return;
         }
+        // Zdarzenie ruchu nie przychodzi dla gracza w pojeździe (koń, łódka, wagonik),
+        // dlatego pozycję sprawdzamy także co sekundę odliczania.
+        PluginSettings.Teleport rules = settings.get().teleport();
+        if (rules.cancelOnMove() && teleport.movedAway(player.getLocation(), rules.moveThreshold())) {
+            cancel(player, CancelReason.MOVED);
+            return;
+        }
         teleport.remainingSeconds--;
         if (teleport.remainingSeconds <= 0) {
             execute(player, teleport);
@@ -157,6 +171,11 @@ public final class TeleportService {
             }
             if (safe == null) {
                 fail(player, teleport, MessageKey.TELEPORT_UNSAFE);
+                return;
+            }
+            // Ładowanie chunków mogło trwać - dom, dostęp i świat sprawdzamy jeszcze raz tuż przed teleportacją.
+            if (player.isDead() || verifiedDestination(player, teleport, true).isEmpty()) {
+                pending.remove(teleport.playerId, teleport);
                 return;
             }
             teleportNow(player, teleport, safe);
@@ -288,10 +307,12 @@ public final class TeleportService {
     }
 
     /**
-     * Wyjście gracza z serwera. Zależnie od {@code teleport.cancel-on-quit} odliczanie jest anulowane
-     * albo teleportacja zostaje dokończona od razu (gracz pojawi się w domu po powrocie).
+     * Wyjście gracza z serwera. Przy {@code teleport.cancel-on-quit: true} odliczanie jest anulowane.
+     * Przy {@code false} teleportacja nie przepada: zostaje dokończona, gdy gracz wróci na serwer
+     * w ciągu {@link #RESUME_WINDOW_MS} (teleportowanie w trakcie wychodzenia gracza nie jest bezpieczne).
      */
     public void handleQuit(Player player) {
+        resumeOnJoin.values().removeIf(entry -> entry.expiresAt() < System.currentTimeMillis());
         PendingTeleport teleport = pending.remove(player.getUniqueId());
         if (teleport == null) {
             return;
@@ -301,26 +322,27 @@ public final class TeleportService {
         if (settings.get().teleport().cancelOnQuit() || teleport.state != PendingTeleport.State.WARMUP) {
             return;
         }
-        Optional<Location> destination = verifiedDestination(player, teleport, false);
-        if (destination.isEmpty()) {
+        resumeOnJoin.put(teleport.playerId, new ResumeEntry(teleport.homeId, teleport.homeName, teleport.access,
+                System.currentTimeMillis() + RESUME_WINDOW_MS));
+        debug.log(() -> "Teleportacja gracza " + player.getName() + " zostanie dokończona po jego powrocie");
+    }
+
+    /** Powrót gracza: dokończenie teleportacji przerwanej wyjściem (gdy {@code cancel-on-quit: false}). */
+    public void handleJoin(Player player) {
+        ResumeEntry entry = resumeOnJoin.remove(player.getUniqueId());
+        if (entry == null || entry.expiresAt() < System.currentTimeMillis()) {
             return;
         }
-        Location target = destination.get();
-        PluginSettings.Safety safety = settings.get().safety();
-        if (safety.enabled()) {
-            World world = target.getWorld();
-            // Jeden chunk domu ładowany synchronicznie - wyjście gracza nie może czekać na zadanie asynchroniczne.
-            world.getChunkAt(target.getBlockX() >> 4, target.getBlockZ() >> 4);
-            target = finder.findLoaded(target, safety);
-            if (target == null) {
+        // Chwila po wejściu, by klient zdążył wczytać świat.
+        Bukkit.getScheduler().runTaskLater(plugin, () -> {
+            if (!player.isOnline() || pending.containsKey(player.getUniqueId())) {
                 return;
             }
-        }
-        if (player.teleport(target, PlayerTeleportEvent.TeleportCause.PLUGIN)
-                && !player.hasPermission(Permissions.COOLDOWN_BYPASS)) {
-            cooldowns.start(teleport.playerId, settings.get().teleport().cooldownSeconds());
-        }
-        debug.log(() -> "Dokończono teleportację przy wyjściu gracza " + player.getName());
+            PendingTeleport teleport = new PendingTeleport(player.getUniqueId(), entry.homeId(), entry.homeName(),
+                    entry.access(), player.getLocation(), 0);
+            pending.put(player.getUniqueId(), teleport);
+            execute(player, teleport);
+        }, 20L);
     }
 
     /** Anuluje wszystkie odliczania (wyłączanie pluginu). */
@@ -336,6 +358,7 @@ public final class TeleportService {
             }
         }
         pending.clear();
+        resumeOnJoin.clear();
         cooldowns.clear();
     }
 

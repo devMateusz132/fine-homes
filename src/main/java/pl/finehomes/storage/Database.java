@@ -172,16 +172,24 @@ public final class Database {
         }
         closed = true;
         executor.shutdown();
+        boolean terminated;
         try {
-            if (!executor.awaitTermination(timeout.toMillis(), TimeUnit.MILLISECONDS)) {
+            terminated = executor.awaitTermination(timeout.toMillis(), TimeUnit.MILLISECONDS);
+            if (!terminated) {
                 logger.severe("Zapisy do bazy danych nie zakończyły się w ciągu " + timeout.toSeconds()
                         + " s. Przerywam oczekiwanie - niezapisane zmiany mogą zostać utracone.");
                 executor.shutdownNow();
-                executor.awaitTermination(5, TimeUnit.SECONDS);
+                terminated = executor.awaitTermination(5, TimeUnit.SECONDS);
             }
         } catch (InterruptedException error) {
             Thread.currentThread().interrupt();
             executor.shutdownNow();
+            terminated = false;
+        }
+        if (!terminated) {
+            // Wątek bazy może nadal używać połączenia - nie zamykamy go z innego wątku.
+            logger.severe("Wątek bazy danych nadal pracuje - połączenie zostanie zamknięte wraz z procesem serwera.");
+            return;
         }
         if (connection != null) {
             try (Statement statement = connection.createStatement()) {

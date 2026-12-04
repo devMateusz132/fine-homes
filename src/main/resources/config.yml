@@ -73,7 +73,8 @@ teleport:
   # Anulowanie po otrzymaniu obrażeń.
   cancel-on-damage: true
   # true - wyjście z serwera anuluje teleportację.
-  # false - teleportacja zostaje dokończona przy wyjściu (gracz pojawi się w domu po powrocie).
+  # false - teleportacja nie przepada: zostanie dokończona, gdy gracz wróci na serwer
+  #         w ciągu 10 minut (dostęp do domu jest wtedy sprawdzany ponownie).
   cancel-on-quit: true
   # Pominięcie odliczania: uprawnienie finehomes.teleport.bypass.
   # Pominięcie cooldownu: uprawnienie finehomes.cooldown.bypass.

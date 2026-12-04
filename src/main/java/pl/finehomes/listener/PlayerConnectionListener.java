@@ -30,6 +30,7 @@ public final class PlayerConnectionListener implements Listener {
         }
         // Zapis ostatniej wizyty i nicku (asynchronicznie, błąd jest logowany przez warstwę bazy).
         plugin.storage().upsertPlayer(new KnownPlayer(player.getUniqueId(), player.getName(), System.currentTimeMillis()));
+        plugin.teleportService().handleJoin(player);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
