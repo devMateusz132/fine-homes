@@ -88,6 +88,11 @@ check_result() {
   local passed failed
   passed="$(grep -c '^PASS' "$file" || true)"
   failed="$(grep -c '^FAIL' "$file" || true)"
+  if grep -q '^RESULT: SKIP' "$file"; then
+    echo "- :warning: $label: pominięty - $(grep '^SKIP' "$file" | sed 's/^SKIP: //')" >> "$SUMMARY"
+    echo "::warning title=$label pominięty ($TYPE $VERSION)::$(grep '^SKIP' "$file" | sed 's/^SKIP: //')"
+    return 0
+  fi
   if grep -q '^RESULT: PASS' "$file"; then
     echo "- :white_check_mark: $label: $passed sprawdzeń zaliczonych" >> "$SUMMARY"
     return 0
@@ -124,18 +129,23 @@ if [[ "$VERSION" != 26.1* ]]; then
 fi
 java -Xms1G -Xmx2G -Dfile.encoding=UTF-8 -Dfinehomes.e2e=true -jar server.jar --nogui < /dev/null > server-e2e.log 2>&1 &
 SERVER_PID=$!
-if ! node "$ROOT/e2e/run.js" 127.0.0.1 25599 "$WORK/plugins/FineHomesSmokeTest/e2e-ready" "$WORK/e2e-result.txt"; then
+E2E_EXIT=0
+node "$ROOT/e2e/run.js" 127.0.0.1 25599 "$WORK/plugins/FineHomesSmokeTest/e2e-ready" "$WORK/e2e-result.txt" || E2E_EXIT=$?
+if [ "$E2E_EXIT" -eq 0 ]; then
+  # Udany scenariusz kończy się komendą /fhtest stop - serwer zatrzymuje się sam.
+  for _ in $(seq 1 120); do
+    kill -0 "$SERVER_PID" 2>/dev/null || break
+    sleep 1
+  done
+  if kill -0 "$SERVER_PID" 2>/dev/null; then
+    echo "Serwer testu z botami nie zatrzymał się sam - zatrzymuję" >&2
+    STATUS=1
+  fi
+elif [ "$E2E_EXIT" -ne 3 ]; then
   STATUS=1
 fi
-for _ in $(seq 1 120); do
-  kill -0 "$SERVER_PID" 2>/dev/null || break
-  sleep 1
-done
-if kill -0 "$SERVER_PID" 2>/dev/null; then
-  echo "Serwer testu z botami nie zatrzymał się sam - zatrzymuję" >&2
-  kill "$SERVER_PID" || true
-  STATUS=1
-fi
+kill "$SERVER_PID" 2>/dev/null || true
+wait "$SERVER_PID" 2>/dev/null || true
 check_result e2e-result.txt "test z botami (prawdziwi gracze)" || STATUS=1
 echo "::endgroup::"
 

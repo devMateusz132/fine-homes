@@ -2,7 +2,7 @@
 
 Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje według [Semantic Versioning](https://semver.org/lang/pl/).
 
-## [1.0.0] - 2026-12-03
+## [1.0.0] - 2026-12-04
 
 Pierwsze wydanie.
 
