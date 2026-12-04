@@ -110,11 +110,14 @@ echo "::endgroup::"
 echo "::group::Test z botami"
 rm -rf plugins/FineHomes plugins/FineHomesSmokeTest
 if [[ "$VERSION" != 26.1* ]]; then
-  VIA_URL="$(curl -fsSL -H "User-Agent: $USER_AGENT" \
-    "https://api.modrinth.com/v2/project/viaversion/version?game_versions=%5B%22$VERSION%22%5D&loaders=%5B%22paper%22%5D" \
-    | jq -r '.[0].files[0].url')"
-  echo "ViaVersion: $VIA_URL"
-  curl -fsSL -H "User-Agent: $USER_AGENT" -o plugins/ViaVersion.jar "$VIA_URL"
+  # Klient botów to 26.1, a serwer jest nowszy: potrzebny ViaVersion i ViaBackwards (starsi klienci).
+  for PROJECT in viaversion viabackwards; do
+    VIA_URL="$(curl -fsSL -H "User-Agent: $USER_AGENT" \
+      "https://api.modrinth.com/v2/project/$PROJECT/version?game_versions=%5B%22$VERSION%22%5D&loaders=%5B%22paper%22%5D" \
+      | jq -r '.[0].files[0].url')"
+    echo "$PROJECT: $VIA_URL"
+    curl -fsSL -H "User-Agent: $USER_AGENT" -o "plugins/$PROJECT.jar" "$VIA_URL"
+  done
 fi
 java -Xms1G -Xmx2G -Dfile.encoding=UTF-8 -Dfinehomes.e2e=true -jar server.jar --nogui < /dev/null > server-e2e.log 2>&1 &
 SERVER_PID=$!
