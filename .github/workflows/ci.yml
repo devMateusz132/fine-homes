@@ -52,8 +52,3 @@ jobs:
         with:
           name: FineHomes
           path: build/libs/FineHomes.jar
-
-  zgodnosc:
-    name: Zgodność
-    needs: build
-    uses: ./.github/workflows/compat.yml

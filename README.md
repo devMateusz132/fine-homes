@@ -189,10 +189,14 @@ Gotowy plugin: `build/libs/FineHomes.jar`. Polecenie uruchamia też testy jednos
 ## Testy
 
 1. **Testy jednostkowe** (`./gradlew test`): walidacja nazw, limity, rozpoznawanie domów (`gracz:nazwa`, niejednoznaczne nazwy, brak dostępu), zarządzanie domami i udostępnieniami na prawdziwej bazie SQLite, trwałość po ponownym otwarciu bazy, migracje, kopie zapasowe, cooldown, konfiguracja, wiadomości (komplet kluczy, ochrona przed wstrzyknięciem formatowania, prefix) i `plugin.yml`.
-2. **Test na prawdziwym serwerze** (`scripts/server-test.sh`, moduł `smoke-test`): rejestracja komend, aliasów i uprawnień, przeładowanie z konsoli, domy i udostępnienia, bezpieczne miejsce (lawa, wnętrze bloków, pustka w Endzie), teleportacja Overworld - Nether - End, nieistniejący świat, kopia zapasowa, a po restarcie serwera trwałość domów, udostępnień i nicków.
-3. **Test z botami** (`e2e/run.js`, mineflayer): dwóch graczy wykonuje komendy jak prawdziwi gracze. Sprawdzane są tworzenie domów, limity, aliasy, `/homes` z odbiorcami i `[shared]`, podpowiedzi Tab, odliczanie, anulowanie ruchem i obrażeniami, obrót kamerą, cooldown i jego omijanie, jedna teleportacja naraz, teleportacja między wymiarami, zmiana nazwy, odbieranie dostępu, usuwanie z udostępnieniami, uprawnienia i ukrywanie komend, GUI oraz udostępnianie graczowi offline.
+GitHub Actions uruchamia testy jednostkowe przy każdym pushu i przed każdym wydaniem, na API 26.1, 26.2 i 26.3.
 
-GitHub Actions uruchamia testy 2 i 3 na każdej wspieranej wersji Paper i Purpur. Na serwerach 26.2 i 26.3 boty (klient 26.1) łączą się przez ViaVersion z ViaBackwards (szczegóły w sekcji niżej).
+Przed wydaniem 1.0.0 plugin przeszedł też testy na prawdziwych serwerach. Ich narzędzia nie są częścią repozytorium:
+
+2. **Test na prawdziwym serwerze**: rejestracja komend, aliasów i uprawnień, przeładowanie z konsoli, domy i udostępnienia, bezpieczne miejsce (lawa, wnętrze bloków, pustka w Endzie), teleportacja Overworld - Nether - End, nieistniejący świat, kopia zapasowa, a po restarcie serwera trwałość domów, udostępnień i nicków.
+3. **Test z botami** (mineflayer): dwóch graczy wykonuje komendy jak prawdziwi gracze. Sprawdzane są tworzenie domów, limity, aliasy, `/homes` z odbiorcami i `[shared]`, podpowiedzi Tab, odliczanie, anulowanie ruchem i obrażeniami, obrót kamerą, cooldown i jego omijanie, jedna teleportacja naraz, teleportacja między wymiarami, zmiana nazwy, odbieranie dostępu, usuwanie z udostępnieniami, uprawnienia i ukrywanie komend, GUI oraz udostępnianie graczowi offline.
+
+Testy 2 i 3 objęły każdą wspieraną wersję Paper i Purpur. Na serwerach 26.2 i 26.3 boty (klient 26.1) łączyły się przez ViaVersion z ViaBackwards (szczegóły w sekcji niżej).
 
 ## Przetestowane wersje
 
@@ -210,9 +214,7 @@ Wynik dla wersji 1.0.0 (GitHub Actions, Ubuntu, Java 25):
 
 Kompilacja i testy jednostkowe przechodzą na API 26.1.2, 26.2 i 26.3, bez ostrzeżeń kompilatora.
 
-\* Biblioteka botów (mineflayer) obsługuje klienta do 26.1, a na nowszych serwerach boty łączą się przez ViaBackwards. Na 26.3 obecna wersja ViaBackwards (5.12.4-SNAPSHOT) uszkadza pakiety ruchu klienta 26.1 i serwer rozłącza bota (`invalid_player_movement`) przy pierwszym ruchu, zanim zadziała jakikolwiek plugin. Dlatego test z botami na 26.3 jest oznaczany jako pominięty z opisem przyczyny, a nie jako zaliczony. Uruchomi się sam, gdy ViaBackwards albo mineflayer zaczną obsługiwać 26.3. Fine Homes na 26.3 sprawdza pełny smoke test na prawdziwym serwerze: komendy, uprawnienia, domy, udostępnienia, bezpieczne miejsca, teleportację między Overworld, Netherem i Endem oraz trwałość danych po restarcie.
-
-Aktualny wynik dla najnowszych buildów serwerów jest w zakładce [Actions](https://github.com/devMateusz132/fine-homes/actions/workflows/ci.yml).
+\* Biblioteka botów (mineflayer) obsługuje klienta do 26.1, a na nowszych serwerach boty łączą się przez ViaBackwards. Na 26.3 obecna wersja ViaBackwards (5.12.4-SNAPSHOT) uszkadza pakiety ruchu klienta 26.1 i serwer rozłącza bota (`invalid_player_movement`) przy pierwszym ruchu, zanim zadziała jakikolwiek plugin. Dlatego test z botami na 26.3 jest oznaczony jako pominięty, a nie zaliczony. Fine Homes na 26.3 przeszedł pełny smoke test na prawdziwym serwerze: komendy, uprawnienia, domy, udostępnienia, bezpieczne miejsca, teleportację między Overworld, Netherem i Endem oraz trwałość danych po restarcie.
 
 ## Wydawanie nowej wersji
 
@@ -222,7 +224,7 @@ Aktualny wynik dla najnowszych buildów serwerów jest w zakładce [Actions](htt
    git tag -a v1.0.1 -m "Fine Homes 1.0.1"
    git push origin v1.0.1
    ```
-3. Workflow **Wydanie** przejdzie testy na wszystkich serwerach i opublikuje `FineHomes.jar` (z sumą SHA-256) w GitHub Releases.
+3. Workflow **Wydanie** zbuduje plugin, uruchomi testy jednostkowe i opublikuje `FineHomes.jar` (z sumą SHA-256) w GitHub Releases.
 
 ## Licencja
 

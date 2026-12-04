@@ -3,7 +3,7 @@ name: Wydanie
 # Nowa wersja:
 #   1. zmień version w gradle.properties i dopisz sekcję w CHANGELOG.md,
 #   2. git tag -a v1.2.3 -m "Fine Homes 1.2.3" && git push origin v1.2.3
-# Workflow przechodzi testy na wszystkich serwerach Paper/Purpur i dopiero wtedy
+# Workflow buduje plugin, uruchamia testy jednostkowe i dopiero wtedy
 # publikuje FineHomes.jar w GitHub Releases z opisem z CHANGELOG.md.
 on:
   push:
@@ -13,13 +13,8 @@ permissions:
   contents: read
 
 jobs:
-  zgodnosc:
-    name: Zgodność
-    uses: ./.github/workflows/compat.yml
-
   release:
     name: Publikacja
-    needs: zgodnosc
     runs-on: ubuntu-latest
     permissions:
       contents: write

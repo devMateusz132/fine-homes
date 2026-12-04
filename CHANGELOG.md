@@ -18,4 +18,4 @@ Pierwsze wydanie.
 - SQLite z migracjami schematu, automatycznymi kopiami zapasowymi i ręczną kopią (`/finehomes backup`).
 - Pełna konfiguracja w `config.yml` i wszystkie teksty w `messages.yml` (MiniMessage, domyślnie po polsku), przeładowanie bez restartu (`/finehomes reload`).
 - Lekkie, wyłączalne efekty: dźwięki, jednorazowe cząsteczki, pasek akcji, opcjonalny pasek bossa.
-- Testy jednostkowe, test na prawdziwych serwerach Paper i Purpur 26.1-26.3 oraz test z botami-graczami w GitHub Actions.
+- Testy jednostkowe uruchamiane w GitHub Actions (API 26.1, 26.2 i 26.3).

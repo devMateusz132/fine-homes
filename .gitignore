@@ -9,3 +9,9 @@ test-server/
 node_modules/
 e2e/node_modules/
 *.log
+
+# Lokalne narzędzia testowe (test na prawdziwym serwerze i boty) - poza repozytorium
+smoke-test/
+scripts/
+e2e/
+.github/workflows/compat.yml

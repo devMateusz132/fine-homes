@@ -4,5 +4,7 @@ plugins {
 
 rootProject.name = "FineHomes"
 
-// Plugin testowy uruchamiany na prawdziwym serwerze Paper/Purpur (CI: workflow "Zgodność").
-include("smoke-test")
+// Lokalny plugin testowy do sprawdzania FineHomes na prawdziwym serwerze (nie jest częścią repozytorium).
+if (file("smoke-test").isDirectory) {
+    include("smoke-test")
+}
