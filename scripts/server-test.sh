@@ -43,8 +43,11 @@ echo "::endgroup::"
 cat > eula.txt <<'EOF'
 eula=true
 EOF
+# Od 26.3 nowe serwery mają domyślnie włączoną białą listę - boty testowe nie byłyby wpuszczone.
 cat > server.properties <<'EOF'
 online-mode=false
+white-list=false
+enforce-whitelist=false
 server-port=25599
 view-distance=4
 simulation-distance=4
