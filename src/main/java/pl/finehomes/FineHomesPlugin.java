@@ -9,6 +9,7 @@ import pl.finehomes.command.DeleteConfirmations;
 import pl.finehomes.command.HomeActions;
 import pl.finehomes.config.ConfigManager;
 import pl.finehomes.config.PluginSettings;
+import pl.finehomes.gui.ChatInputService;
 import pl.finehomes.gui.GuiService;
 import pl.finehomes.gui.MenuListener;
 import pl.finehomes.home.HomeRegistry;
@@ -64,6 +65,7 @@ public final class FineHomesPlugin extends JavaPlugin {
     private TeleportService teleportService;
     private HomeActions actions;
     private GuiService gui;
+    private ChatInputService chatInput;
     private DeleteConfirmations confirmations;
     private CommandRegistrar commands;
     private String storageFile;
@@ -104,6 +106,7 @@ public final class FineHomesPlugin extends JavaPlugin {
                     new TeleportEffects(messages, configManager), messages, configManager, mainThread, debug);
             actions = new HomeActions(this);
             gui = new GuiService(this);
+            chatInput = new ChatInputService(this);
             confirmations = new DeleteConfirmations(System::currentTimeMillis);
 
             commands = new CommandRegistrar(this);
@@ -112,6 +115,7 @@ public final class FineHomesPlugin extends JavaPlugin {
             plugins.registerEvents(new PlayerConnectionListener(this), this);
             plugins.registerEvents(new TeleportListener(teleportService), this);
             plugins.registerEvents(new MenuListener(this), this);
+            plugins.registerEvents(chatInput, this);
             plugins.registerEvents(commands, this);
 
             Bukkit.getOnlinePlayers().forEach(player -> directory.observe(player.getUniqueId(), player.getName()));
@@ -138,6 +142,9 @@ public final class FineHomesPlugin extends JavaPlugin {
         }
         if (gui != null) {
             gui.closeAll();
+        }
+        if (chatInput != null) {
+            chatInput.clearAll();
         }
         if (confirmations != null) {
             confirmations.clearAll();
@@ -245,6 +252,10 @@ public final class FineHomesPlugin extends JavaPlugin {
 
     public GuiService gui() {
         return gui;
+    }
+
+    public ChatInputService chatInput() {
+        return chatInput;
     }
 
     public DeleteConfirmations confirmations() {

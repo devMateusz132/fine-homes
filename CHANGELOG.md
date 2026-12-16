@@ -2,6 +2,11 @@
 
 Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje według [Semantic Versioning](https://semver.org/lang/pl/).
 
+## [1.1.0] - 2026-12-16
+
+### Zmieniono
+- Menu domów: "Zmień nazwę" i "Udostępnij graczowi" nie wklejają już komendy do czatu. Gracz wpisuje na czacie samą nową nazwę albo nick i akcja wykonuje się od razu. Wpis nie trafia na czat publiczny, `anuluj` przerywa, a oczekiwanie wygasa po 60 sekundach.
+
 ## [1.0.0] - 2026-12-04
 
 Pierwsze wydanie.

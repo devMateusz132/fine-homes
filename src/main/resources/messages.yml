@@ -268,7 +268,11 @@ gui:
     lore:
       - "<muted>Kliknij, aby odebrać dostęp.</muted>"
   shares-empty: "<muted>Ten dom nie jest nikomu udostępniony."
-  # <home> - wiadomość na czacie z podpowiedzią komendy (kliknięcie wpisuje komendę)
-  rename-prompt: "<info>Kliknij tutaj i dopisz nową nazwę domu <highlight><home></highlight>."
+  # Po kliknięciu w menu gracz wpisuje na czacie samą nazwę albo nick, bez komendy.
+  # Wpis nie trafia na czat publiczny. <home>, <seconds> - czas na odpowiedź
+  rename-input: "<info>Wpisz na czacie nową nazwę domu <highlight><home></highlight>. <muted>(<seconds> s, wpisz <highlight>anuluj</highlight>, aby przerwać)</muted>"
+  # <home>, <seconds>
+  share-input: "<info>Wpisz na czacie nick gracza, któremu chcesz udostępnić dom <highlight><home></highlight>. <muted>(<seconds> s, wpisz <highlight>anuluj</highlight>, aby przerwać)</muted>"
+  input-cancelled: "<muted>Anulowano."
   # <home>
-  share-prompt: "<info>Kliknij tutaj i dopisz nick gracza, któremu chcesz udostępnić dom <highlight><home></highlight>."
+  input-expired: "<muted>Minął czas na odpowiedź dla domu <highlight><home></highlight>. Nic nie zmieniono."

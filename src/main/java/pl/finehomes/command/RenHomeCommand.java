@@ -5,8 +5,6 @@ import org.bukkit.entity.Player;
 import pl.finehomes.FineHomesPlugin;
 import pl.finehomes.home.HomeResolver;
 import pl.finehomes.message.MessageKey;
-import pl.finehomes.message.Placeholders;
-import pl.finehomes.model.Home;
 import pl.finehomes.permission.Permissions;
 
 import java.util.List;
@@ -33,17 +31,7 @@ final class RenHomeCommand extends FineCommand {
         if (found == null) {
             return;
         }
-        Home home = found.home();
-        String newName = args[1];
-        onResult(player, plugin.homeService().rename(home, newName), result -> {
-            switch (result.status()) {
-                case SUCCESS -> messages().send(player, MessageKey.RENAME_SUCCESS,
-                        Placeholders.text("old", home.name()), Placeholders.text("home", result.value().name()));
-                case SAME_NAME -> messages().send(player, MessageKey.RENAME_SAME);
-                case NAME_TAKEN -> messages().send(player, MessageKey.RENAME_TAKEN, Placeholders.text("home", newName));
-                default -> sendCommonStatus(player, result.status(), home.name());
-            }
-        });
+        plugin.actions().rename(player, found.home(), args[1], () -> { });
     }
 
     @Override

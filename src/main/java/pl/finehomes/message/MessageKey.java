@@ -153,8 +153,10 @@ public enum MessageKey {
     GUI_SHARE_ENTRY_NAME("gui.share-entry.name"),
     GUI_SHARE_ENTRY_LORE("gui.share-entry.lore"),
     GUI_SHARES_EMPTY("gui.shares-empty"),
-    GUI_RENAME_PROMPT("gui.rename-prompt"),
-    GUI_SHARE_PROMPT("gui.share-prompt");
+    GUI_RENAME_INPUT("gui.rename-input"),
+    GUI_SHARE_INPUT("gui.share-input"),
+    GUI_INPUT_CANCELLED("gui.input-cancelled"),
+    GUI_INPUT_EXPIRED("gui.input-expired");
 
     private final String path;
 

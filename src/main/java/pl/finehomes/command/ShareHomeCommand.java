@@ -1,17 +1,13 @@
 package pl.finehomes.command;
 
-import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import pl.finehomes.FineHomesPlugin;
 import pl.finehomes.home.HomeResolver;
 import pl.finehomes.message.MessageKey;
-import pl.finehomes.message.Placeholders;
 import pl.finehomes.permission.Permissions;
 
 import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
 
 /** /sharehome &lt;dom&gt; &lt;gracz&gt; - udostępnia własny dom innemu graczowi (dostęp przypisany do UUID). */
 final class ShareHomeCommand extends FineCommand {
@@ -39,25 +35,7 @@ final class ShareHomeCommand extends FineCommand {
         if (found == null) {
             return;
         }
-        Player online = Bukkit.getPlayerExact(args[1]);
-        UUID target;
-        if (online != null) {
-            target = online.getUniqueId();
-            plugin.directory().observe(target, online.getName());
-        } else {
-            Optional<UUID> known = plugin.directory().findByName(args[1]);
-            if (known.isEmpty()) {
-                messages().send(player, MessageKey.PLAYER_NOT_FOUND, Placeholders.text("player", args[1]));
-                return;
-            }
-            if (!settings().sharing().allowOfflinePlayers()) {
-                messages().send(player, MessageKey.SHARE_OFFLINE_DISABLED,
-                        Placeholders.text("player", plugin.directory().displayName(known.get())));
-                return;
-            }
-            target = known.get();
-        }
-        plugin.actions().share(player, found.home(), target, () -> { });
+        plugin.actions().shareByName(player, found.home(), args[1], () -> { });
     }
 
     @Override

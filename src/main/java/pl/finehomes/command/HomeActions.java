@@ -14,6 +14,7 @@ import pl.finehomes.message.MessageKey;
 import pl.finehomes.message.Placeholders;
 import pl.finehomes.model.Home;
 
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
@@ -47,6 +48,50 @@ public final class HomeActions {
             }
             after.run();
         });
+    }
+
+    /** Zmienia nazwę domu. {@code after} wykonuje się po zakończeniu (także po błędzie). */
+    public void rename(CommandSender actor, Home home, String newName, Runnable after) {
+        handle(actor, plugin.homeService().rename(home, newName), result -> {
+            switch (result.status()) {
+                case SUCCESS -> plugin.messages().send(actor, MessageKey.RENAME_SUCCESS,
+                        Placeholders.text("old", home.name()), Placeholders.text("home", result.value().name()));
+                case SAME_NAME -> plugin.messages().send(actor, MessageKey.RENAME_SAME);
+                case NAME_TAKEN -> plugin.messages().send(actor, MessageKey.RENAME_TAKEN, Placeholders.text("home", newName));
+                default -> sendStatus(actor, result.status(), home.name());
+            }
+            after.run();
+        });
+    }
+
+    /**
+     * Udostępnia dom graczowi wskazanemu nickiem (online albo znanemu serwerowi).
+     * Gdy gracza nie da się wskazać, wysyła komunikat i nie wywołuje {@code after}.
+     */
+    public void shareByName(Player actor, Home home, String targetName, Runnable after) {
+        if (!plugin.settings().sharing().enabled()) {
+            plugin.messages().send(actor, MessageKey.SHARE_DISABLED);
+            return;
+        }
+        Player online = Bukkit.getPlayerExact(targetName);
+        UUID target;
+        if (online != null) {
+            target = online.getUniqueId();
+            plugin.directory().observe(target, online.getName());
+        } else {
+            Optional<UUID> known = plugin.directory().findByName(targetName);
+            if (known.isEmpty()) {
+                plugin.messages().send(actor, MessageKey.PLAYER_NOT_FOUND, Placeholders.text("player", targetName));
+                return;
+            }
+            if (!plugin.settings().sharing().allowOfflinePlayers()) {
+                plugin.messages().send(actor, MessageKey.SHARE_OFFLINE_DISABLED,
+                        Placeholders.text("player", plugin.directory().displayName(known.get())));
+                return;
+            }
+            target = known.get();
+        }
+        share(actor, home, target, after);
     }
 
     /** Udostępnia dom i powiadamia odbiorcę, jeśli jest online. */

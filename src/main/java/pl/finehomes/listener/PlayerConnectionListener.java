@@ -38,6 +38,7 @@ public final class PlayerConnectionListener implements Listener {
         Player player = event.getPlayer();
         plugin.teleportService().handleQuit(player);
         plugin.confirmations().clear(player.getUniqueId());
+        plugin.chatInput().clear(player.getUniqueId());
         plugin.teleportService().pruneCooldowns();
     }
 }

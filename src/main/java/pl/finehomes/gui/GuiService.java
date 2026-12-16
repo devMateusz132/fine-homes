@@ -1,8 +1,6 @@
 package pl.finehomes.gui;
 
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.event.ClickEvent;
-import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -115,10 +113,10 @@ public final class GuiService {
         menu.set(10, item(Material.ENDER_PEARL, messages.itemName(MessageKey.GUI_MANAGE_TELEPORT), List.of()),
                 (clicker, click) -> teleport(clicker, homeId));
         menu.set(12, item(Material.NAME_TAG, messages.itemName(MessageKey.GUI_MANAGE_RENAME), List.of()),
-                (clicker, click) -> prompt(clicker, homeId, MessageKey.GUI_RENAME_PROMPT, "/renhome ", Permissions.RENAME));
+                (clicker, click) -> askInChat(clicker, homeId, ChatInputService.Kind.RENAME, Permissions.RENAME));
         if (plugin.settings().sharing().enabled()) {
             menu.set(14, item(Material.PLAYER_HEAD, messages.itemName(MessageKey.GUI_MANAGE_SHARE), List.of()),
-                    (clicker, click) -> prompt(clicker, homeId, MessageKey.GUI_SHARE_PROMPT, "/sharehome ", Permissions.SHARE));
+                    (clicker, click) -> askInChat(clicker, homeId, ChatInputService.Kind.SHARE, Permissions.SHARE));
         }
         menu.set(16, item(Material.WRITABLE_BOOK, messages.itemName(MessageKey.GUI_MANAGE_SHARES),
                         messages.itemLines(MessageKey.GUI_MANAGE_SHARES_LORE, Placeholders.text("count", home.sharedWith().size()))),
@@ -241,22 +239,14 @@ public final class GuiService {
         plugin.teleportService().request(player, home.get(), access);
     }
 
-    /** Zamyka menu i wysyła klikalną podpowiedź komendy (np. /renhome Baza ). */
-    private void prompt(Player player, UUID homeId, MessageKey key, String commandPrefix, String permission) {
+    /** Zamyka menu i czeka, aż gracz wpisze na czacie nową nazwę domu albo nick (bez komendy). */
+    private void askInChat(Player player, UUID homeId, ChatInputService.Kind kind, String permission) {
         player.closeInventory();
-        MessageService messages = plugin.messages();
         if (!player.hasPermission(permission)) {
-            messages.send(player, MessageKey.NO_PERMISSION);
+            plugin.messages().send(player, MessageKey.NO_PERMISSION);
             return;
         }
-        Optional<Home> home = ownHome(player, homeId);
-        if (home.isEmpty()) {
-            return;
-        }
-        String command = commandPrefix + home.get().name() + " ";
-        messages.sendRaw(player, messages.renderWithPrefix(key, Placeholders.text("home", home.get().name()))
-                .clickEvent(ClickEvent.suggestCommand(command))
-                .hoverEvent(HoverEvent.showText(Component.text(command))));
+        ownHome(player, homeId).ifPresent(home -> plugin.chatInput().start(player, home, kind));
     }
 
     private Optional<Home> ownHome(Player player, UUID homeId) {
