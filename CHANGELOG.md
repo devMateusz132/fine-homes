@@ -2,7 +2,7 @@
 
 Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje według [Semantic Versioning](https://semver.org/lang/pl/).
 
-## [Nieopublikowane]
+## [1.2.0] - 2026-12-21
 
 ### Dodano
 - Opis domu (do 64 znaków): `/homedesc <dom> [opis]` (alias `/hdesc`) pokazuje, ustawia albo usuwa opis (`-` zamiast opisu). W menu zarządzania domem jest przycisk „Zmień opis” z wpisem na czacie. Opis widać pod domem w menu (także u odbiorcy udostępnionego domu) i po najechaniu na nazwę domu w `/homes`. Uprawnienie `finehomes.description` (domyślnie wszyscy).
