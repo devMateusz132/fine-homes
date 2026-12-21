@@ -7,6 +7,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import pl.finehomes.FineHomesPlugin;
+import pl.finehomes.home.HomeDescriptions;
 import pl.finehomes.home.HomeResolver;
 import pl.finehomes.home.OperationResult;
 import pl.finehomes.home.OperationStatus;
@@ -58,6 +59,27 @@ public final class HomeActions {
                         Placeholders.text("old", home.name()), Placeholders.text("home", result.value().name()));
                 case SAME_NAME -> plugin.messages().send(actor, MessageKey.RENAME_SAME);
                 case NAME_TAKEN -> plugin.messages().send(actor, MessageKey.RENAME_TAKEN, Placeholders.text("home", newName));
+                default -> sendStatus(actor, result.status(), home.name());
+            }
+            after.run();
+        });
+    }
+
+    /** Ustawia albo usuwa opis domu. {@code after} wykonuje się po zakończeniu (także po błędzie). */
+    public void describe(CommandSender actor, Home home, String description, Runnable after) {
+        handle(actor, plugin.homeService().describe(home, description), result -> {
+            switch (result.status()) {
+                case SUCCESS -> {
+                    Home described = result.value();
+                    if (described.hasDescription()) {
+                        plugin.messages().send(actor, MessageKey.DESCRIPTION_SUCCESS,
+                                Placeholders.text("home", described.name()),
+                                Placeholders.text("description", described.description()));
+                    } else {
+                        plugin.messages().send(actor, MessageKey.DESCRIPTION_CLEARED, Placeholders.text("home", described.name()));
+                    }
+                }
+                case SAME_DESCRIPTION -> plugin.messages().send(actor, MessageKey.DESCRIPTION_SAME);
                 default -> sendStatus(actor, result.status(), home.name());
             }
             after.run();
@@ -164,6 +186,9 @@ public final class HomeActions {
             case NAME_TOO_LONG -> plugin.messages().send(sender, MessageKey.NAME_TOO_LONG,
                     Placeholders.text("max", plugin.settings().names().maxLength()));
             case NAME_INVALID -> plugin.messages().send(sender, MessageKey.NAME_INVALID);
+            case DESCRIPTION_TOO_LONG -> plugin.messages().send(sender, MessageKey.DESCRIPTION_TOO_LONG,
+                    Placeholders.text("max", HomeDescriptions.MAX_LENGTH));
+            case DESCRIPTION_INVALID -> plugin.messages().send(sender, MessageKey.DESCRIPTION_INVALID);
             case NOT_FOUND -> plugin.messages().send(sender, MessageKey.HOME_NOT_FOUND, Placeholders.text("home", homeName));
             case BUSY -> plugin.messages().send(sender, MessageKey.BUSY);
             case STORAGE_ERROR -> plugin.messages().send(sender, MessageKey.STORAGE_ERROR);

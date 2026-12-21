@@ -12,11 +12,13 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Rejestr domów w pamięci z indeksami po właścicielu i po odbiorcach udostępnień.
  *
- * <p>Używany wyłącznie z głównego wątku serwera. Zawiera tylko stan potwierdzony
+ * <p>Używany z głównego wątku serwera; wyjątkiem są metody {@code ...Snapshot}, bezpieczne
+ * z dowolnego wątku. Zawiera tylko stan potwierdzony
  * zapisem w bazie danych, więc lista domów, podpowiedzi i teleportacja nie wykonują
  * żadnych zapytań do bazy.</p>
  */
@@ -26,14 +28,21 @@ public final class HomeRegistry {
     private final Map<UUID, TreeMap<String, Home>> byOwner = new HashMap<>();
     private final Map<UUID, Set<UUID>> sharedWith = new HashMap<>();
 
+    // Niezmienne migawki do odczytu z dowolnego wątku (placeholdery PlaceholderAPI bywają
+    // odpytywane poza głównym wątkiem). Aktualizowane na głównym wątku po każdej zmianie.
+    private final Map<UUID, List<Home>> ownedSnapshot = new ConcurrentHashMap<>();
+    private final Map<UUID, Integer> sharedCountSnapshot = new ConcurrentHashMap<>();
+
     public void loadAll(Collection<Home> homes) {
         byId.clear();
         byOwner.clear();
         sharedWith.clear();
+        ownedSnapshot.clear();
+        sharedCountSnapshot.clear();
         homes.forEach(this::put);
     }
 
-    /** Dodaje dom albo zastępuje jego poprzednią wersję (po zmianie nazwy lub udostępnień). */
+    /** Dodaje dom albo zastępuje jego poprzednią wersję (po zmianie nazwy, opisu lub udostępnień). */
     public void put(Home home) {
         Home previous = byId.get(home.id());
         if (previous != null) {
@@ -44,14 +53,53 @@ public final class HomeRegistry {
         for (UUID target : home.sharedWith()) {
             sharedWith.computeIfAbsent(target, key -> new HashSet<>()).add(home.id());
         }
+        refreshSnapshots(previous, home);
     }
 
     public Optional<Home> remove(UUID homeId) {
         Home removed = byId.remove(homeId);
         if (removed != null) {
             unindex(removed);
+            refreshSnapshots(removed, null);
         }
         return Optional.ofNullable(removed);
+    }
+
+    private void refreshSnapshots(Home before, Home after) {
+        Set<UUID> owners = new HashSet<>();
+        Set<UUID> targets = new HashSet<>();
+        for (Home home : new Home[] {before, after}) {
+            if (home != null) {
+                owners.add(home.owner());
+                targets.addAll(home.sharedWith());
+            }
+        }
+        for (UUID owner : owners) {
+            List<Home> owned = ownedBy(owner);
+            if (owned.isEmpty()) {
+                ownedSnapshot.remove(owner);
+            } else {
+                ownedSnapshot.put(owner, owned);
+            }
+        }
+        for (UUID target : targets) {
+            Set<UUID> ids = sharedWith.get(target);
+            if (ids == null || ids.isEmpty()) {
+                sharedCountSnapshot.remove(target);
+            } else {
+                sharedCountSnapshot.put(target, ids.size());
+            }
+        }
+    }
+
+    /** Domy właściciela posortowane alfabetycznie. Bezpieczne z dowolnego wątku. */
+    public List<Home> ownedSnapshot(UUID owner) {
+        return ownedSnapshot.getOrDefault(owner, List.of());
+    }
+
+    /** Liczba domów udostępnionych graczowi przez innych. Bezpieczne z dowolnego wątku. */
+    public int sharedCountSnapshot(UUID player) {
+        return sharedCountSnapshot.getOrDefault(player, 0);
     }
 
     private void unindex(Home home) {

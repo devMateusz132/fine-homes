@@ -1,19 +1,20 @@
 package pl.finehomes.teleport;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.LongSupplier;
 
 /**
  * Cooldowny teleportacji. Wygasłe wpisy są usuwane przy sprawdzaniu i okresowo,
- * więc mapa nie rośnie bez końca. Tylko główny wątek.
+ * więc mapa nie rośnie bez końca. Zmiany wykonuje główny wątek, a odczyt pozostałego
+ * czasu jest bezpieczny także z innych wątków (placeholdery PlaceholderAPI).
  */
 public final class CooldownTracker {
 
     private static final int PRUNE_THRESHOLD = 128;
 
-    private final Map<UUID, Long> until = new HashMap<>();
+    private final Map<UUID, Long> until = new ConcurrentHashMap<>();
     private final LongSupplier clock;
 
     public CooldownTracker(LongSupplier clock) {
@@ -28,7 +29,7 @@ public final class CooldownTracker {
         }
         long left = end - clock.getAsLong();
         if (left <= 0) {
-            until.remove(player);
+            until.remove(player, end);
             return 0;
         }
         return (left + 999) / 1000;

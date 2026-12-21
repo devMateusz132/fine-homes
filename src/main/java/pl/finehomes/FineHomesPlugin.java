@@ -18,6 +18,7 @@ import pl.finehomes.home.HomeService;
 import pl.finehomes.home.OwnerLocks;
 import pl.finehomes.home.PlayerDirectory;
 import pl.finehomes.home.ShareService;
+import pl.finehomes.hook.PlaceholderHook;
 import pl.finehomes.listener.PlayerConnectionListener;
 import pl.finehomes.listener.TeleportListener;
 import pl.finehomes.message.MessageService;
@@ -69,6 +70,8 @@ public final class FineHomesPlugin extends JavaPlugin {
     private DeleteConfirmations confirmations;
     private CommandRegistrar commands;
     private String storageFile;
+    /** Wyrejestrowanie placeholderów PlaceholderAPI albo {@code null}, gdy nie są zarejestrowane. */
+    private Runnable placeholderUnregister;
 
     @Override
     public void onEnable() {
@@ -120,6 +123,7 @@ public final class FineHomesPlugin extends JavaPlugin {
 
             Bukkit.getOnlinePlayers().forEach(player -> directory.observe(player.getUniqueId(), player.getName()));
             applyBackupSettings(settings);
+            placeholderUnregister = PlaceholderHook.registerIfPresent(this);
 
             long millis = (System.nanoTime() - started) / 1_000_000;
             getLogger().info(String.format("Wczytano %d domów i %d udostępnień (%d znanych graczy) w %d ms.",
@@ -137,6 +141,10 @@ public final class FineHomesPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (placeholderUnregister != null) {
+            placeholderUnregister.run();
+            placeholderUnregister = null;
+        }
         if (teleportService != null) {
             teleportService.shutdown();
         }

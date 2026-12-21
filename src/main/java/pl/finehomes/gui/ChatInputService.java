@@ -9,6 +9,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.scheduler.BukkitTask;
 import pl.finehomes.FineHomesPlugin;
+import pl.finehomes.home.HomeDescriptions;
 import pl.finehomes.message.MessageKey;
 import pl.finehomes.message.Placeholders;
 import pl.finehomes.model.Home;
@@ -22,15 +23,15 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Wpisywanie danych z menu prosto na czacie: po kliknięciu "Zmień nazwę" albo "Udostępnij"
- * gracz wpisuje samą nazwę domu lub nick, bez komendy. Wiadomość nie trafia na czat publiczny,
+ * Wpisywanie danych z menu prosto na czacie: po kliknięciu "Zmień nazwę", "Zmień opis" albo
+ * "Udostępnij" gracz wpisuje samą nazwę domu, opis lub nick, bez komendy. Wiadomość nie trafia na czat publiczny,
  * a akcja wykonuje się od razu. Oczekiwanie wygasa po {@link #TIMEOUT_TICKS} tickach.
  */
 public final class ChatInputService implements Listener {
 
     /** Co gracz wpisuje na czacie. */
     public enum Kind {
-        RENAME, SHARE
+        RENAME, DESCRIPTION, SHARE
     }
 
     private record Pending(Kind kind, UUID homeId, String homeName, BukkitTask timeout) { }
@@ -54,9 +55,13 @@ public final class ChatInputService implements Listener {
         if (previous != null) {
             previous.timeout().cancel();
         }
-        MessageKey key = kind == Kind.RENAME ? MessageKey.GUI_RENAME_INPUT : MessageKey.GUI_SHARE_INPUT;
+        MessageKey key = switch (kind) {
+            case RENAME -> MessageKey.GUI_RENAME_INPUT;
+            case DESCRIPTION -> MessageKey.GUI_DESCRIPTION_INPUT;
+            case SHARE -> MessageKey.GUI_SHARE_INPUT;
+        };
         plugin.messages().send(player, key, Placeholders.text("home", home.name()),
-                Placeholders.text("seconds", TIMEOUT_TICKS / 20L));
+                Placeholders.text("seconds", TIMEOUT_TICKS / 20L), Placeholders.text("max", HomeDescriptions.MAX_LENGTH));
     }
 
     /** Usuwa oczekiwanie gracza (wyjście z serwera). */
@@ -122,6 +127,13 @@ public final class ChatInputService implements Listener {
                     return;
                 }
                 plugin.actions().rename(player, home.get(), text, () -> { });
+            }
+            case DESCRIPTION -> {
+                if (!player.hasPermission(Permissions.DESCRIPTION)) {
+                    plugin.messages().send(player, MessageKey.NO_PERMISSION);
+                    return;
+                }
+                plugin.actions().describe(player, home.get(), text, () -> { });
             }
             case SHARE -> {
                 if (!player.hasPermission(Permissions.SHARE)) {

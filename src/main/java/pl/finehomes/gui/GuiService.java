@@ -112,8 +112,15 @@ public final class GuiService {
         menu.set(4, ownItem(home, false), null);
         menu.set(10, item(Material.ENDER_PEARL, messages.itemName(MessageKey.GUI_MANAGE_TELEPORT), List.of()),
                 (clicker, click) -> teleport(clicker, homeId));
-        menu.set(12, item(Material.NAME_TAG, messages.itemName(MessageKey.GUI_MANAGE_RENAME), List.of()),
+        menu.set(11, item(Material.NAME_TAG, messages.itemName(MessageKey.GUI_MANAGE_RENAME), List.of()),
                 (clicker, click) -> askInChat(clicker, homeId, ChatInputService.Kind.RENAME, Permissions.RENAME));
+        Component currentDescription = home.hasDescription()
+                ? Component.text(home.description())
+                : messages.render(MessageKey.GUI_MANAGE_DESCRIPTION_NONE);
+        menu.set(12, item(Material.OAK_SIGN, messages.itemName(MessageKey.GUI_MANAGE_DESCRIPTION),
+                        messages.itemLines(MessageKey.GUI_MANAGE_DESCRIPTION_LORE,
+                                Placeholders.component("description", currentDescription))),
+                (clicker, click) -> askInChat(clicker, homeId, ChatInputService.Kind.DESCRIPTION, Permissions.DESCRIPTION));
         if (plugin.settings().sharing().enabled()) {
             menu.set(14, item(Material.PLAYER_HEAD, messages.itemName(MessageKey.GUI_MANAGE_SHARE), List.of()),
                     (clicker, click) -> askInChat(clicker, homeId, ChatInputService.Kind.SHARE, Permissions.SHARE));
@@ -239,7 +246,7 @@ public final class GuiService {
         plugin.teleportService().request(player, home.get(), access);
     }
 
-    /** Zamyka menu i czeka, aż gracz wpisze na czacie nową nazwę domu albo nick (bez komendy). */
+    /** Zamyka menu i czeka, aż gracz wpisze na czacie nową nazwę domu, opis albo nick (bez komendy). */
     private void askInChat(Player player, UUID homeId, ChatInputService.Kind kind, String permission) {
         player.closeInventory();
         if (!player.hasPermission(permission)) {
@@ -259,6 +266,7 @@ public final class GuiService {
         World world = Locations.resolveWorld(home.position());
         List<Component> lore = new ArrayList<>(messages.itemLines(MessageKey.GUI_OWN_LORE, positionPlaceholders(home, world,
                 Placeholders.text("count", home.sharedWith().size()))));
+        lore.addAll(descriptionLines(home));
         if (home.isShared() && gui.showRecipientNames()) {
             lore.addAll(messages.itemLines(MessageKey.GUI_OWN_RECIPIENTS, Placeholders.component("recipients",
                     RecipientsFormat.format(messages, plugin.directory(), home.sharedWith(), gui.maxRecipientNames()))));
@@ -279,6 +287,7 @@ public final class GuiService {
         World world = Locations.resolveWorld(home.position());
         List<Component> lore = new ArrayList<>(messages.itemLines(MessageKey.GUI_SHARED_LORE, positionPlaceholders(home, world,
                 Placeholders.text("owner", plugin.directory().displayName(home.owner())))));
+        lore.addAll(descriptionLines(home));
         if (world == null) {
             lore.addAll(messages.itemLines(MessageKey.GUI_UNAVAILABLE_LORE, Placeholders.text("world", home.position().worldName())));
         }
@@ -287,6 +296,14 @@ public final class GuiService {
         Material material = world == null ? gui.unavailableHome() : gui.sharedHome();
         return item(material, messages.itemName(MessageKey.GUI_SHARED_NAME, Placeholders.text("home", home.name()),
                 Placeholders.component("tag", tag)), lore);
+    }
+
+    /** Linie opisu domu (zwykły tekst), puste, gdy dom nie ma opisu. */
+    private List<Component> descriptionLines(Home home) {
+        if (!home.hasDescription()) {
+            return List.of();
+        }
+        return plugin.messages().itemLines(MessageKey.GUI_DESCRIPTION_LORE, Placeholders.text("description", home.description()));
     }
 
     private static TagResolver positionPlaceholders(Home home, World world, TagResolver extra) {

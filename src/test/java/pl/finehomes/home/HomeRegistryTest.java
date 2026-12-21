@@ -62,4 +62,26 @@ class HomeRegistryTest {
         assertEquals(0, registry.countOwnedBy(owner));
         assertEquals(0, registry.size());
     }
+
+    @Test
+    void snapshotsFollowEveryChange() {
+        HomeRegistry registry = new HomeRegistry();
+        Home base = TestSupport.home(owner, "Baza", friend);
+        Home farm = TestSupport.home(owner, "Farma");
+        registry.loadAll(List.of(base, farm));
+        assertEquals(List.of("Baza", "Farma"), registry.ownedSnapshot(owner).stream().map(Home::name).toList());
+        assertEquals(1, registry.sharedCountSnapshot(friend));
+
+        registry.put(farm.withShare(friend).withDescription("Pola pszenicy"));
+        assertEquals(2, registry.sharedCountSnapshot(friend));
+        assertEquals("Pola pszenicy", registry.ownedSnapshot(owner).get(1).description());
+
+        registry.put(base.withoutShare(friend));
+        assertEquals(1, registry.sharedCountSnapshot(friend));
+
+        registry.remove(farm.id());
+        registry.remove(base.id());
+        assertTrue(registry.ownedSnapshot(owner).isEmpty());
+        assertEquals(0, registry.sharedCountSnapshot(friend));
+    }
 }

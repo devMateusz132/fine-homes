@@ -82,6 +82,11 @@ public final class TeleportService {
         return pending.containsKey(player);
     }
 
+    /** Pozostały cooldown teleportacji w sekundach, 0 gdy brak. Bezpieczne z dowolnego wątku. */
+    public long cooldownRemaining(UUID player) {
+        return cooldowns.remainingSeconds(player);
+    }
+
     /** Rozpoczyna teleportację do domu (z odliczaniem albo natychmiast przy uprawnieniu bypass). */
     public void request(Player player, Home home, HomeResolver.Access access) {
         UUID playerId = player.getUniqueId();

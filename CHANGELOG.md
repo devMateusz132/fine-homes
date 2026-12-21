@@ -4,6 +4,11 @@ Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersj
 
 ## [Nieopublikowane]
 
+### Dodano
+- Opis domu (do 64 znaków): `/homedesc <dom> [opis]` (alias `/hdesc`) pokazuje, ustawia albo usuwa opis (`-` zamiast opisu). W menu zarządzania domem jest przycisk „Zmień opis” z wpisem na czacie. Opis widać pod domem w menu (także u odbiorcy udostępnionego domu) i po najechaniu na nazwę domu w `/homes`. Uprawnienie `finehomes.description` (domyślnie wszyscy).
+- Migracja bazy do schematu v2 (kolumna `description`). Przed migracją powstaje kopia bazy.
+- PlaceholderAPI (opcjonalnie): `%finehomes_count%`, `%finehomes_limit%`, `%finehomes_remaining%`, `%finehomes_shared%`, `%finehomes_shared_out%`, `%finehomes_cooldown%`, `%finehomes_homes%`, `%finehomes_home_<n>%`, `%finehomes_description_<dom>%`.
+
 ### Zmieniono
 - Wydania: jeden release na wersję pluginu dla całego zakresu Minecrafta. Tytuł podaje zakres wersji, a opis zaczyna się od tabeli zgodności. Plik nazywa się `FineHomes-<wersja>.jar`.
 - Workflow Wydanie publikuje release dopiero po kompilacji i testach na każdej wspieranej wersji API (wcześniej tylko na 26.1).

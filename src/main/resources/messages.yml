@@ -37,6 +37,7 @@ usage:
   sharehome: '<error>Użycie: <highlight>/sharehome \<dom> \<gracz></highlight>'
   unsharehome: '<error>Użycie: <highlight>/unsharehome \<dom> \<gracz></highlight>'
   finehomes: '<error>Użycie: <highlight>/finehomes reload</highlight> <muted>lub</muted> <highlight>/finehomes backup</highlight>'
+  homedesc: '<error>Użycie: <highlight>/homedesc \<dom> [opis]</highlight> <muted>(<highlight>-</highlight> zamiast opisu usuwa opis)</muted>'
 
 name:
   # <min>
@@ -89,6 +90,21 @@ renhome:
   same-name: "<error>Dom ma już taką nazwę."
   # <home>
   name-taken: "<error>Masz już dom o nazwie <highlight><home></highlight>."
+
+# Opis domu jest wstawiany jako zwykły tekst (bez formatowania).
+homedesc:
+  # <home>, <description>
+  success: "<success>Ustawiono opis domu <highlight><home></highlight>: <info><description></info>"
+  # <home>
+  cleared: "<success>Usunięto opis domu <highlight><home></highlight>."
+  same: "<error>Dom ma już taki opis."
+  # <max>
+  too-long: "<error>Opis domu może mieć najwyżej <highlight><max></highlight> znaków."
+  invalid: "<error>Opis domu zawiera niedozwolone znaki."
+  # <home>, <description>
+  show: "<info>Opis domu <highlight><home></highlight>: <description>"
+  # <home>
+  none: '<info>Dom <highlight><home></highlight> nie ma opisu. Ustawisz go komendą <highlight>/homedesc <home> \<opis></highlight>.'
 
 teleport:
   # <home>, <seconds>
@@ -146,6 +162,8 @@ homes:
   hover: "<info>Kliknij, aby przenieść się do <highlight><home></highlight><newline><muted><world>: <x>, <y>, <z></muted>"
   # <home>, <world>, <x>, <y>, <z>
   hover-no-teleport: "<info>Dom <highlight><home></highlight><newline><muted><world>: <x>, <y>, <z></muted>"
+  # Dopisywane pod opisem po najechaniu, gdy dom ma opis. <description>
+  hover-description: "<newline><info><i><description></i></info>"
   # <world>
   world-unavailable: "<error><world>, niedostępny</error>"
   # <player>
@@ -235,6 +253,9 @@ gui:
   # <world>
   unavailable-world:
     - "<error>Świat <world> jest niedostępny.</error>"
+  # Linie opisu przy domu, gdy dom ma opis. <description>
+  description:
+    - "<info><i><description></i></info>"
   empty:
     name: "<info>Brak domów"
     lore:
@@ -252,6 +273,13 @@ gui:
   manage:
     teleport: "<success>Teleportuj"
     rename: "<highlight>Zmień nazwę"
+    description: "<highlight>Zmień opis"
+    # <description> (aktualny opis albo informacja o jego braku)
+    description-lore:
+      - "<muted>Obecnie: <info><description></info></muted>"
+      - "<muted>Kliknij i wpisz nowy opis na czacie.</muted>"
+    # Wstawiane jako <description>, gdy dom nie ma opisu.
+    description-none: "brak"
     share: "<aqua>Udostępnij graczowi"
     shares: "<info>Zarządzaj dostępem"
     # <count>
@@ -273,6 +301,8 @@ gui:
   rename-input: "<info>Wpisz na czacie nową nazwę domu <highlight><home></highlight>. <muted>(<seconds> s, wpisz <highlight>anuluj</highlight>, aby przerwać)</muted>"
   # <home>, <seconds>
   share-input: "<info>Wpisz na czacie nick gracza, któremu chcesz udostępnić dom <highlight><home></highlight>. <muted>(<seconds> s, wpisz <highlight>anuluj</highlight>, aby przerwać)</muted>"
+  # <home>, <seconds>, <max>
+  description-input: "<info>Wpisz na czacie opis domu <highlight><home></highlight> (najwyżej <max> znaków) albo <highlight>-</highlight>, aby usunąć opis. <muted>(<seconds> s, wpisz <highlight>anuluj</highlight>, aby przerwać)</muted>"
   input-cancelled: "<muted>Anulowano."
   # <home>
   input-expired: "<muted>Minął czas na odpowiedź dla domu <highlight><home></highlight>. Nic nie zmieniono."

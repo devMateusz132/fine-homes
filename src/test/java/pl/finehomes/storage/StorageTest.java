@@ -64,12 +64,50 @@ class StorageTest {
     }
 
     @Test
+    void schemaV1IsMigratedWithBackupAndKeepsHomes() throws Exception {
+        Path file = directory.resolve("homes.db");
+        UUID homeId = UUID.randomUUID();
+        UUID owner = UUID.randomUUID();
+        try (Connection connection = DriverManager.getConnection("jdbc:sqlite:" + file);
+             Statement statement = connection.createStatement()) {
+            statement.execute("""
+                    CREATE TABLE homes (
+                        id TEXT PRIMARY KEY NOT NULL, owner_uuid TEXT NOT NULL, name TEXT NOT NULL,
+                        name_lower TEXT NOT NULL, world_uuid TEXT NOT NULL, world_name TEXT NOT NULL,
+                        x REAL NOT NULL, y REAL NOT NULL, z REAL NOT NULL, yaw REAL NOT NULL, pitch REAL NOT NULL,
+                        created_at INTEGER NOT NULL, UNIQUE (owner_uuid, name_lower))""");
+            statement.execute("""
+                    CREATE TABLE home_shares (
+                        home_id TEXT NOT NULL REFERENCES homes(id) ON DELETE CASCADE, target_uuid TEXT NOT NULL,
+                        shared_at INTEGER NOT NULL, PRIMARY KEY (home_id, target_uuid))""");
+            statement.execute("CREATE TABLE players (uuid TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL, "
+                    + "name_lower TEXT NOT NULL, last_seen INTEGER NOT NULL)");
+            statement.execute("INSERT INTO homes VALUES ('" + homeId + "', '" + owner + "', 'Baza', 'baza', '"
+                    + TestSupport.OVERWORLD + "', 'world', 1, 2, 3, 0, 0, 5)");
+            statement.execute("PRAGMA user_version = 1");
+        }
+        try (StorageFixture fixture = new StorageFixture(directory)) {
+            Home home = fixture.storage.loadAll().get().homes().getFirst();
+            assertEquals(homeId, home.id());
+            assertEquals("Baza", home.name());
+            assertEquals("", home.description());
+            fixture.storage.updateDescription(homeId, "Opis po migracji").get();
+            assertEquals("Opis po migracji", fixture.storage.loadAll().get().homes().getFirst().description());
+        }
+        try (Stream<Path> files = Files.list(directory.resolve("backups"))) {
+            assertEquals(1, files.count(), "kopia bazy przed migracją");
+        }
+    }
+
+    @Test
     void corruptedRowsAreSkippedNotDeleted() throws Exception {
         try (StorageFixture fixture = new StorageFixture(directory)) {
             fixture.storage.insertHome(TestSupport.home(UUID.randomUUID(), "Dobry")).get();
             fixture.database.submit("uszkodzenie", connection -> {
                 try (Statement statement = connection.createStatement()) {
-                    statement.execute("INSERT INTO homes VALUES ('zly-uuid', 'x', 'Zly', 'zly', 'y', 'world', 0, 0, 0, 0, 0, 0)");
+                    statement.execute("""
+                            INSERT INTO homes (id, owner_uuid, name, name_lower, world_uuid, world_name, x, y, z, yaw, pitch, created_at)
+                            VALUES ('zly-uuid', 'x', 'Zly', 'zly', 'y', 'world', 0, 0, 0, 0, 0, 0)""");
                 }
                 return null;
             }).get();

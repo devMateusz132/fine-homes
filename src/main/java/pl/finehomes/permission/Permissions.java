@@ -7,6 +7,7 @@ public final class Permissions {
     public static final String DELHOME = "finehomes.delhome";
     public static final String HOME = "finehomes.home";
     public static final String RENAME = "finehomes.rename";
+    public static final String DESCRIPTION = "finehomes.description";
     public static final String HOMES = "finehomes.homes";
     public static final String HOMES_OTHERS = "finehomes.homes.others";
     public static final String SHARE = "finehomes.share";

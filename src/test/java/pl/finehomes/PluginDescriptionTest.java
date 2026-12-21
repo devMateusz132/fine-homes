@@ -22,6 +22,7 @@ class PluginDescriptionTest {
         assertEquals("FineHomes", plugin.getString("name"));
         assertEquals("pl.finehomes.FineHomesPlugin", plugin.getString("main"));
         assertEquals("26.1", plugin.getString("api-version"));
+        assertEquals(List.of("PlaceholderAPI"), plugin.getStringList("softdepend"), "PlaceholderAPI opcjonalnie");
         assertTrue(plugin.getString("version").matches("\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.]+)?"), "wersja z gradle.properties");
     }
 
@@ -30,7 +31,7 @@ class PluginDescriptionTest {
         Map<String, List<String>> expected = Map.of(
                 "sethome", List.of("sh"), "delhome", List.of("dh"), "home", List.of("h"), "renhome", List.of("rh"),
                 "homes", List.of(), "sharehome", List.of(), "unsharehome", List.of(), "finehomes", List.of(),
-                "homegui", List.of("hgui"));
+                "homegui", List.of("hgui"), "homedesc", List.of("hdesc"));
         ConfigurationSection commands = plugin.getConfigurationSection("commands");
         assertNotNull(commands);
         assertEquals(expected.keySet(), commands.getKeys(false));
@@ -53,7 +54,7 @@ class PluginDescriptionTest {
                 Map.entry(Permissions.COOLDOWN_BYPASS, "op"), Map.entry(Permissions.ADMIN_RELOAD, "op"),
                 Map.entry(Permissions.ADMIN_DELETE, "op"), Map.entry(Permissions.ADMIN_VIEWSHARES, "op"),
                 Map.entry(Permissions.ADMIN_TELEPORT, "op"), Map.entry(Permissions.ADMIN_BACKUP, "op"),
-                Map.entry(Permissions.GUI, "true"));
+                Map.entry(Permissions.GUI, "true"), Map.entry(Permissions.DESCRIPTION, "true"));
         expected.forEach((node, value) -> assertEquals(value, String.valueOf(findDefault(node)), node));
     }
 

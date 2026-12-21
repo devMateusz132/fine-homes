@@ -18,6 +18,8 @@ Plugin jest lekki: lista domów, podpowiedzi i teleportacja nie odpytują bazy d
 - [Lista domów /homes](#lista-domów-homes)
 - [Teleportacja](#teleportacja)
 - [Menu domów (GUI)](#menu-domów-gui)
+- [Opis domu](#opis-domu)
+- [PlaceholderAPI](#placeholderapi)
 - [Konfiguracja](#konfiguracja)
 - [Dane i kopie zapasowe](#dane-i-kopie-zapasowe)
 - [Wydajność](#wydajność)
@@ -39,6 +41,8 @@ Plugin jest lekki: lista domów, podpowiedzi i teleportacja nie odpytują bazy d
 - Czarne lub białe listy światów dla ustawiania domów i teleportacji.
 - Menu domów z paginacją, zarządzaniem domem i dostępem.
 - Klikalne nazwy domów na czacie, inteligentne podpowiedzi Tab.
+- Opisy domów widoczne w menu i na liście `/homes`.
+- Placeholdery PlaceholderAPI (opcjonalnie).
 - Wszystkie teksty w `messages.yml` (MiniMessage, domyślnie po polsku), przeładowanie bez restartu.
 - SQLite z migracjami schematu i automatycznymi kopiami zapasowymi.
 
@@ -50,6 +54,7 @@ Plugin jest lekki: lista domów, podpowiedzi i teleportacja nie odpytują bazy d
 | Java | 25 |
 | Minimalne API | 26.1 (`api-version: '26.1'`) |
 | Zależności | brak (sterownik SQLite jest częścią Paper i Purpur) |
+| Opcjonalnie | [PlaceholderAPI](https://modrinth.com/plugin/placeholderapi) dla placeholderów `%finehomes_...%` |
 
 Plugin używa wyłącznie oficjalnego API Paper/Bukkit, bez NMS.
 
@@ -71,6 +76,7 @@ Przy aktualizacji wystarczy podmienić plik JAR. Nowe ustawienia i wiadomości z
 | `/home <nazwa>` | `/h` | Teleportuje do własnego lub udostępnionego domu |
 | `/home <gracz>:<nazwa>` | `/h` | Wskazuje jednoznacznie dom innego gracza |
 | `/renhome <stara> <nowa>` | `/rh` | Zmienia nazwę domu (lokalizacja i udostępnienia zostają) |
+| `/homedesc <dom> [opis]` | `/hdesc` | Pokazuje, ustawia albo usuwa opis domu (`-` zamiast opisu usuwa go) |
 | `/homes` | - | Lista własnych i udostępnionych domów |
 | `/homes <gracz>` | - | Lista domów innego gracza (uprawnienie) |
 | `/sharehome <dom> <gracz>` | - | Udostępnia dom graczowi |
@@ -89,6 +95,7 @@ Przy aktualizacji wystarczy podmienić plik JAR. Nowe ustawienia i wiadomości z
 | `finehomes.delhome` | Usuwanie własnych domów | wszyscy |
 | `finehomes.home` | Teleportacja do domów | wszyscy |
 | `finehomes.rename` | Zmiana nazw domów | wszyscy |
+| `finehomes.description` | Opisy domów (`/homedesc`, przycisk w menu) | wszyscy |
 | `finehomes.homes` | Wyświetlanie własnych domów | wszyscy |
 | `finehomes.share` | Udostępnianie domów | wszyscy |
 | `finehomes.unshare` | Odbieranie udostępnienia | wszyscy |
@@ -145,6 +152,33 @@ Kliknij nazwę domu, aby się do niego przenieść.
 - Przy własnym domu: liczba odbiorców i (opcjonalnie) ich nicki.
 - Lewy klik teleportuje, prawy klik otwiera zarządzanie domem: teleportacja, zmiana nazwy, udostępnienie, lista osób z dostępem (kliknięcie odbiera dostęp) i usunięcie z potwierdzeniem.
 - Paginacja przy dużej liczbie domów. Przedmiotów z menu nie da się wyjąć.
+
+## Opis domu
+
+Każdy dom może mieć krótki opis (najwyżej 64 znaki), np. „farma żelaza, wejście od wschodu”.
+
+- `/homedesc Baza farma żelaza` ustawia opis, `/homedesc Baza` go pokazuje, a `/homedesc Baza -` usuwa.
+- W menu: prawy klik na domu, potem „Zmień opis”. Opis wpisujesz na czacie, tak samo jak nową nazwę.
+- Opis widać w menu pod domem (także u gracza, któremu dom udostępniono) i po najechaniu na nazwę domu w `/homes`.
+- Opis jest zwykłym tekstem: znaczniki formatowania nie działają i są pokazywane tak, jak je wpisano.
+
+## PlaceholderAPI
+
+Gdy na serwerze jest [PlaceholderAPI](https://modrinth.com/plugin/placeholderapi), Fine Homes sam rejestruje placeholdery. Bez niego plugin działa normalnie.
+
+| Placeholder | Wartość |
+|---|---|
+| `%finehomes_count%` | Liczba własnych domów |
+| `%finehomes_limit%` | Limit domów (`∞` bez limitu, `?` dla gracza offline) |
+| `%finehomes_remaining%` | Ile domów gracz może jeszcze ustawić |
+| `%finehomes_shared%` | Liczba domów udostępnionych graczowi przez innych |
+| `%finehomes_shared_out%` | Liczba własnych domów udostępnionych komuś |
+| `%finehomes_cooldown%` | Pozostały cooldown teleportacji w sekundach (0, gdy brak) |
+| `%finehomes_homes%` | Nazwy własnych domów po przecinku |
+| `%finehomes_home_<n>%` | Nazwa n-tego domu w kolejności alfabetycznej, np. `%finehomes_home_1%` |
+| `%finehomes_description_<dom>%` | Opis własnego domu, np. `%finehomes_description_Baza%` |
+
+Placeholdery czytają dane z pamięci, bez zapytań do bazy, i można ich bezpiecznie używać w tablicach wyników i na liście graczy odświeżanych poza głównym wątkiem.
 
 ## Konfiguracja
 

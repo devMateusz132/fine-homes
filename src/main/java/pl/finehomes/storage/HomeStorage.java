@@ -58,7 +58,7 @@ public final class HomeStorage {
             List<Home> homes = new ArrayList<>();
             try (Statement statement = connection.createStatement();
                  ResultSet rows = statement.executeQuery("""
-                         SELECT id, owner_uuid, name, world_uuid, world_name, x, y, z, yaw, pitch, created_at
+                         SELECT id, owner_uuid, name, world_uuid, world_name, x, y, z, yaw, pitch, created_at, description
                          FROM homes""")) {
                 while (rows.next()) {
                     String rawId = rows.getString(1);
@@ -70,7 +70,7 @@ public final class HomeStorage {
                                 rows.getDouble(6), rows.getDouble(7), rows.getDouble(8),
                                 rows.getFloat(9), rows.getFloat(10));
                         homes.add(new Home(id, owner, rows.getString(3), position, rows.getLong(11),
-                                shares.getOrDefault(id, Set.of())));
+                                rows.getString(12), shares.getOrDefault(id, Set.of())));
                     } catch (IllegalArgumentException | NullPointerException error) {
                         skipped++;
                         logger.warning("Pominięto uszkodzony wiersz domu (id " + rawId + "): " + error.getMessage()
@@ -99,8 +99,9 @@ public final class HomeStorage {
     public CompletableFuture<Void> insertHome(Home home) {
         return database.submit("utworzenie domu " + home.name(), connection -> Database.inTransaction(connection, conn -> {
             try (PreparedStatement statement = conn.prepareStatement("""
-                    INSERT INTO homes (id, owner_uuid, name, name_lower, world_uuid, world_name, x, y, z, yaw, pitch, created_at)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""")) {
+                    INSERT INTO homes (id, owner_uuid, name, name_lower, world_uuid, world_name, x, y, z, yaw, pitch,
+                                       created_at, description)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""")) {
                 HomePosition position = home.position();
                 statement.setString(1, home.id().toString());
                 statement.setString(2, home.owner().toString());
@@ -114,6 +115,7 @@ public final class HomeStorage {
                 statement.setFloat(10, position.yaw());
                 statement.setFloat(11, position.pitch());
                 statement.setLong(12, home.createdAt());
+                statement.setString(13, home.description());
                 statement.executeUpdate();
             }
             for (UUID target : home.sharedWith()) {
@@ -150,6 +152,21 @@ public final class HomeStorage {
                 statement.setString(1, newName);
                 statement.setString(2, HomeNames.key(newName));
                 statement.setString(3, homeId.toString());
+                if (statement.executeUpdate() == 0) {
+                    throw new SQLException("Dom " + homeId + " nie istnieje w bazie danych");
+                }
+            }
+            return null;
+        });
+    }
+
+    /** Ustawia opis domu. Pusty tekst usuwa opis. */
+    public CompletableFuture<Void> updateDescription(UUID homeId, String description) {
+        return database.submit("zmiana opisu domu " + homeId, connection -> {
+            try (PreparedStatement statement = connection.prepareStatement(
+                    "UPDATE homes SET description = ? WHERE id = ?")) {
+                statement.setString(1, description);
+                statement.setString(2, homeId.toString());
                 if (statement.executeUpdate() == 0) {
                     throw new SQLException("Dom " + homeId + " nie istnieje w bazie danych");
                 }

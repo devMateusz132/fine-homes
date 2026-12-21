@@ -15,7 +15,7 @@ import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 
 /**
- * Zarządzanie domami: tworzenie, usuwanie i zmiana nazwy. Wszystkie metody wywołuje się
+ * Zarządzanie domami: tworzenie, usuwanie, zmiana nazwy i opisu. Wszystkie metody wywołuje się
  * z głównego wątku; wynik (future) również kończy się na głównym wątku.
  */
 public final class HomeService {
@@ -60,7 +60,7 @@ public final class HomeService {
         if (!runner.tryLock(owner)) {
             return MutationRunner.fail(OperationStatus.BUSY);
         }
-        Home home = new Home(UUID.randomUUID(), owner, name, position, clock.getAsLong(), Set.of());
+        Home home = new Home(UUID.randomUUID(), owner, name, position, clock.getAsLong(), "", Set.of());
         return runner.afterWrite(owner, storage.insertHome(home), ignored -> {
             registry.put(home);
             debug.log(() -> "Utworzono dom " + home.name() + " (" + home.id() + ") gracza " + owner);
@@ -114,6 +114,39 @@ public final class HomeService {
             registry.put(renamed);
             debug.log(() -> "Zmieniono nazwę domu " + home.id() + " na " + newName);
             return OperationResult.success(renamed);
+        });
+    }
+
+    /**
+     * Ustawia opis domu. Tekst jest normalizowany (spacje na brzegach i podwójne spacje),
+     * a pusty opis albo {@link HomeDescriptions#CLEAR} usuwa dotychczasowy opis.
+     */
+    public CompletableFuture<OperationResult<Home>> describe(Home home, String rawDescription) {
+        Optional<Home> current = registry.byId(home.id());
+        if (current.isEmpty()) {
+            return MutationRunner.fail(OperationStatus.NOT_FOUND);
+        }
+        String normalized = HomeDescriptions.normalize(rawDescription);
+        String description = HomeDescriptions.CLEAR.equals(normalized) ? "" : normalized;
+        if (current.get().description().equals(description)) {
+            return MutationRunner.fail(OperationStatus.SAME_DESCRIPTION);
+        }
+        OperationStatus status = HomeDescriptions.validate(description);
+        if (status != OperationStatus.SUCCESS) {
+            return MutationRunner.fail(status);
+        }
+        if (!runner.tryLock(home.owner())) {
+            return MutationRunner.fail(OperationStatus.BUSY);
+        }
+        return runner.afterWrite(home.owner(), storage.updateDescription(home.id(), description), ignored -> {
+            Optional<Home> latest = registry.byId(home.id());
+            if (latest.isEmpty()) {
+                return OperationResult.<Home>failure(OperationStatus.NOT_FOUND);
+            }
+            Home described = latest.get().withDescription(description);
+            registry.put(described);
+            debug.log(() -> "Zmieniono opis domu " + home.id());
+            return OperationResult.success(described);
         });
     }
 }

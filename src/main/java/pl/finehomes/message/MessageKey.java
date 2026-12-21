@@ -20,6 +20,7 @@ public enum MessageKey {
     USAGE_SHAREHOME("usage.sharehome"),
     USAGE_UNSHAREHOME("usage.unsharehome"),
     USAGE_FINEHOMES("usage.finehomes"),
+    USAGE_HOMEDESC("usage.homedesc"),
 
     // Nazwy domów
     NAME_TOO_SHORT("name.too-short"),
@@ -55,6 +56,15 @@ public enum MessageKey {
     RENAME_SAME("renhome.same-name"),
     RENAME_TAKEN("renhome.name-taken"),
 
+    // /homedesc
+    DESCRIPTION_SUCCESS("homedesc.success"),
+    DESCRIPTION_CLEARED("homedesc.cleared"),
+    DESCRIPTION_SAME("homedesc.same"),
+    DESCRIPTION_TOO_LONG("homedesc.too-long"),
+    DESCRIPTION_INVALID("homedesc.invalid"),
+    DESCRIPTION_SHOW("homedesc.show"),
+    DESCRIPTION_NONE("homedesc.none"),
+
     // Teleportacja
     TELEPORT_WARMUP("teleport.warmup"),
     TELEPORT_ACTIONBAR("teleport.action-bar"),
@@ -89,6 +99,7 @@ public enum MessageKey {
     HOMES_HOME_NAME("homes.home-name"),
     HOMES_HOVER("homes.hover"),
     HOMES_HOVER_NO_TELEPORT("homes.hover-no-teleport"),
+    HOMES_HOVER_DESCRIPTION("homes.hover-description"),
     HOMES_WORLD_UNAVAILABLE("homes.world-unavailable"),
     HOMES_RECIPIENT("homes.recipient"),
     HOMES_RECIPIENT_SEPARATOR("homes.recipient-separator"),
@@ -134,6 +145,7 @@ public enum MessageKey {
     GUI_SHARED_LORE("gui.shared-home.lore"),
     GUI_SHARED_ACTIONS("gui.shared-home.actions"),
     GUI_UNAVAILABLE_LORE("gui.unavailable-world"),
+    GUI_DESCRIPTION_LORE("gui.description"),
     GUI_EMPTY_NAME("gui.empty.name"),
     GUI_EMPTY_LORE("gui.empty.lore"),
     GUI_PREVIOUS("gui.previous-page"),
@@ -144,6 +156,9 @@ public enum MessageKey {
     GUI_INFO_LORE("gui.info.lore"),
     GUI_MANAGE_TELEPORT("gui.manage.teleport"),
     GUI_MANAGE_RENAME("gui.manage.rename"),
+    GUI_MANAGE_DESCRIPTION("gui.manage.description"),
+    GUI_MANAGE_DESCRIPTION_LORE("gui.manage.description-lore"),
+    GUI_MANAGE_DESCRIPTION_NONE("gui.manage.description-none"),
     GUI_MANAGE_SHARE("gui.manage.share"),
     GUI_MANAGE_SHARES("gui.manage.shares"),
     GUI_MANAGE_SHARES_LORE("gui.manage.shares-lore"),
@@ -155,6 +170,7 @@ public enum MessageKey {
     GUI_SHARES_EMPTY("gui.shares-empty"),
     GUI_RENAME_INPUT("gui.rename-input"),
     GUI_SHARE_INPUT("gui.share-input"),
+    GUI_DESCRIPTION_INPUT("gui.description-input"),
     GUI_INPUT_CANCELLED("gui.input-cancelled"),
     GUI_INPUT_EXPIRED("gui.input-expired");
 

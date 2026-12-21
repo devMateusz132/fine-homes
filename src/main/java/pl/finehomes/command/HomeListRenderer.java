@@ -146,6 +146,10 @@ final class HomeListRenderer {
                 Placeholders.text("x", home.position().blockX()),
                 Placeholders.text("y", home.position().blockY()),
                 Placeholders.text("z", home.position().blockZ()));
+        if (home.hasDescription()) {
+            hover = hover.append(messages.render(MessageKey.HOMES_HOVER_DESCRIPTION,
+                    Placeholders.text("description", home.description())));
+        }
         Component link = messages.render(MessageKey.HOMES_HOME_NAME, Placeholders.text("home", home.name()))
                 .hoverEvent(HoverEvent.showText(hover));
         return clickable ? link.clickEvent(ClickEvent.runCommand("/home " + commandArgument)) : link;

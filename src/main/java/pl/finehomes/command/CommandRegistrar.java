@@ -33,6 +33,7 @@ public final class CommandRegistrar implements Listener {
         register("delhome", new DelHomeCommand(plugin), Permissions.DELHOME);
         register("home", new HomeCommand(plugin), Permissions.HOME);
         register("renhome", new RenHomeCommand(plugin), Permissions.RENAME);
+        register("homedesc", new HomeDescCommand(plugin), Permissions.DESCRIPTION);
         register("homes", new HomesCommand(plugin), Permissions.HOMES);
         register("sharehome", new ShareHomeCommand(plugin), Permissions.SHARE);
         register("unsharehome", new UnshareHomeCommand(plugin), Permissions.UNSHARE);

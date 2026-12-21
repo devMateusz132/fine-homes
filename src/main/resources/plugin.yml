@@ -6,6 +6,8 @@ description: Domy graczy z udostępnianiem, bezpieczną teleportacją między wy
 author: devMateusz132
 website: https://github.com/devMateusz132/fine-homes
 prefix: FineHomes
+# PlaceholderAPI jest opcjonalny: gdy jest na serwerze, Fine Homes rejestruje placeholdery %finehomes_...%.
+softdepend: [PlaceholderAPI]
 
 # Uprawnienia komend sprawdza plugin przy każdym wywołaniu (komunikat z messages.yml),
 # a komendy bez uprawnień są ukrywane na liście komend i w podpowiedziach gracza.
@@ -26,6 +28,10 @@ commands:
     description: Zmienia nazwę domu.
     usage: /renhome <stara> <nowa>
     aliases: [rh]
+  homedesc:
+    description: Pokazuje, ustawia albo usuwa opis domu.
+    usage: /homedesc <dom> [opis]
+    aliases: [hdesc]
   homes:
     description: Wyświetla listę domów.
     usage: /homes [gracz]
@@ -58,6 +64,7 @@ permissions:
       finehomes.delhome: true
       finehomes.home: true
       finehomes.rename: true
+      finehomes.description: true
       finehomes.homes: true
       finehomes.share: true
       finehomes.unshare: true
@@ -87,6 +94,9 @@ permissions:
     default: true
   finehomes.rename:
     description: Zmiana nazw domów.
+    default: true
+  finehomes.description:
+    description: Opisy domów (/homedesc).
     default: true
   finehomes.homes:
     description: Wyświetlanie własnych domów.

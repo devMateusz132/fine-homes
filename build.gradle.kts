@@ -8,11 +8,18 @@ allprojects {
     repositories {
         mavenCentral()
         maven("https://repo.papermc.io/repository/maven-public/")
+        maven("https://repo.extendedclip.com/releases/") {
+            content { includeGroup("me.clip") }
+        }
     }
 }
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:$paperApiVersion")
+    // Opcjonalna integracja (softdepend), bez zależności przechodnich - API serwera daje Paper.
+    compileOnly("me.clip:placeholderapi:2.12.3") {
+        isTransitive = false
+    }
 
     testImplementation("io.papermc.paper:paper-api:$paperApiVersion")
     // Ta sama wersja sterownika, którą Paper 26.x dołącza do serwera.

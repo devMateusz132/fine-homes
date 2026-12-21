@@ -64,6 +64,6 @@ public final class TestSupport {
     }
 
     public static Home home(UUID owner, String name, UUID... sharedWith) {
-        return new Home(UUID.randomUUID(), owner, name, position(), 1_000L, Set.of(sharedWith));
+        return new Home(UUID.randomUUID(), owner, name, position(), 1_000L, "", Set.of(sharedWith));
     }
 }

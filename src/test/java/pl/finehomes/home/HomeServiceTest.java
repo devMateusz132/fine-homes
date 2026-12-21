@@ -112,6 +112,36 @@ class HomeServiceTest {
     }
 
     @Test
+    void describeSetsNormalizesAndClears() throws Exception {
+        Home home = create(steve, "Baza", 3).value();
+        assertTrue(shares.share(home, alex).join().isSuccess());
+        OperationResult<Home> described = homes.describe(registry.byId(home.id()).orElseThrow(),
+                "  Farma   żelaza,  wejście od wschodu ").join();
+        assertTrue(described.isSuccess());
+        assertEquals("Farma żelaza, wejście od wschodu", described.value().description());
+        assertEquals(Set.of(alex), described.value().sharedWith());
+        assertEquals("Farma żelaza, wejście od wschodu", registry.sharedWith(alex).getFirst().description());
+        assertEquals("Farma żelaza, wejście od wschodu", fixture.storage.loadAll().get().homes().getFirst().description());
+
+        assertEquals(OperationStatus.SAME_DESCRIPTION,
+                homes.describe(described.value(), "Farma żelaza, wejście od wschodu").join().status());
+        OperationResult<Home> cleared = homes.describe(described.value(), HomeDescriptions.CLEAR).join();
+        assertTrue(cleared.isSuccess());
+        assertEquals("", cleared.value().description());
+        assertEquals("", fixture.storage.loadAll().get().homes().getFirst().description());
+    }
+
+    @Test
+    void describeValidatesText() {
+        Home home = create(steve, "Baza", 3).value();
+        assertEquals(OperationStatus.DESCRIPTION_TOO_LONG,
+                homes.describe(home, "x".repeat(HomeDescriptions.MAX_LENGTH + 1)).join().status());
+        assertEquals(OperationStatus.DESCRIPTION_INVALID, homes.describe(home, "zły\u0000opis").join().status());
+        assertTrue(homes.describe(home, "<red>znaczniki zostają zwykłym tekstem").join().isSuccess());
+        assertEquals("<red>znaczniki zostają zwykłym tekstem", registry.byId(home.id()).orElseThrow().description());
+    }
+
+    @Test
     void deleteRemovesSharesEverywhere() throws Exception {
         Home home = create(steve, "Baza", 3).value();
         shares.share(home, alex).join();

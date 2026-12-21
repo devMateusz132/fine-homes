@@ -59,6 +59,9 @@ public final class Migrations {
                         PRIMARY KEY (home_id, target_uuid)
                     )""",
                     "CREATE INDEX IF NOT EXISTS idx_home_shares_target ON home_shares(target_uuid)"
+            )),
+            new Migration(2, "opis domu", List.of(
+                    "ALTER TABLE homes ADD COLUMN description TEXT NOT NULL DEFAULT ''"
             ))
     );
 
