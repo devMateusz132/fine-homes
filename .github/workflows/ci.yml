@@ -14,14 +14,37 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  versions:
+    name: Wspierane wersje API
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.read.outputs.matrix }}
+      base: ${{ steps.read.outputs.base }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # Lista wersji pochodzi z gradle.properties (paperApiVersions), tej samej co w workflow Wydanie.
+      - name: Odczyt paperApiVersions
+        id: read
+        run: |
+          BASE="$(grep '^paperApiVersion=' gradle.properties | cut -d= -f2 | tr -d '[:space:]')"
+          read -r -a APIS <<< "$(grep '^paperApiVersions=' gradle.properties | cut -d= -f2)"
+          if [ "${#APIS[@]}" -eq 0 ]; then echo "Brak paperApiVersions w gradle.properties"; exit 1; fi
+          if [ "${APIS[0]}" != "$BASE" ]; then
+            echo "Pierwsza pozycja paperApiVersions (${APIS[0]}) musi być równa paperApiVersion ($BASE)"; exit 1
+          fi
+          MATRIX="$(printf '"%s",' "${APIS[@]}")"
+          echo "matrix=[${MATRIX%,}]" >> "$GITHUB_OUTPUT"
+          echo "base=$BASE" >> "$GITHUB_OUTPUT"
+
   build:
     name: Build i testy (API ${{ matrix.api }})
+    needs: versions
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        # Najstarsze wspierane API (domyślne w gradle.properties) oraz nowsze linie 26.x.
-        api: ["26.1.2.build.74-stable", "26.2.build.135-stable", "26.3.build.273-stable"]
+        api: ${{ fromJSON(needs.versions.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v7
 
@@ -47,7 +70,7 @@ jobs:
           path: build/reports/tests/
 
       - name: FineHomes.jar
-        if: matrix.api == '26.1.2.build.74-stable'
+        if: matrix.api == needs.versions.outputs.base
         uses: actions/upload-artifact@v7
         with:
           name: FineHomes

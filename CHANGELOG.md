@@ -2,6 +2,14 @@
 
 Format oparty na [Keep a Changelog](https://keepachangelog.com/pl/1.1.0/), wersje według [Semantic Versioning](https://semver.org/lang/pl/).
 
+## [Nieopublikowane]
+
+### Zmieniono
+- Wydania: jeden release na wersję pluginu dla całego zakresu Minecrafta. Tytuł podaje zakres wersji, a opis zaczyna się od tabeli zgodności. Plik nazywa się `FineHomes-<wersja>.jar`.
+- Workflow Wydanie publikuje release dopiero po kompilacji i testach na każdej wspieranej wersji API (wcześniej tylko na 26.1).
+- Lista wspieranych wersji API jest w jednym miejscu (`paperApiVersions` w `gradle.properties`), wspólnym dla CI i Wydania.
+- Obsługa wersji testowych (`v1.3.0-beta.1`) publikowanych jako pre-release.
+
 ## [1.1.0] - 2026-12-16
 
 ### Zmieniono

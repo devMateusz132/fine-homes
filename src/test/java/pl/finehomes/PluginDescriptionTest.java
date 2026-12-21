@@ -22,7 +22,7 @@ class PluginDescriptionTest {
         assertEquals("FineHomes", plugin.getString("name"));
         assertEquals("pl.finehomes.FineHomesPlugin", plugin.getString("main"));
         assertEquals("26.1", plugin.getString("api-version"));
-        assertTrue(plugin.getString("version").matches("\\d+\\.\\d+\\.\\d+"), "wersja z gradle.properties");
+        assertTrue(plugin.getString("version").matches("\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.]+)?"), "wersja z gradle.properties");
     }
 
     @Test

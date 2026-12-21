@@ -55,7 +55,7 @@ Plugin używa wyłącznie oficjalnego API Paper/Bukkit, bez NMS.
 
 ## Instalacja
 
-1. Pobierz `FineHomes.jar` z [najnowszego wydania](https://github.com/devMateusz132/fine-homes/releases/latest).
+1. Pobierz `FineHomes-<wersja>.jar` z [najnowszego wydania](https://github.com/devMateusz132/fine-homes/releases/latest). Tytuł i tabela w opisie wydania podają, na których wersjach Minecrafta działa plik.
 2. Wrzuć plik do folderu `plugins` serwera.
 3. Uruchom serwer. Plugin utworzy `plugins/FineHomes/config.yml`, `messages.yml` i bazę `homes.db`.
 4. Dostosuj ustawienia i wpisz `/finehomes reload`.
@@ -224,7 +224,16 @@ Kompilacja i testy jednostkowe przechodzą na API 26.1.2, 26.2 i 26.3, bez ostrz
    git tag -a v1.0.1 -m "Fine Homes 1.0.1"
    git push origin v1.0.1
    ```
-3. Workflow **Wydanie** zbuduje plugin, uruchomi testy jednostkowe i opublikuje `FineHomes.jar` (z sumą SHA-256) w GitHub Releases.
+3. Workflow **Wydanie** sprawdzi zgodność tagu z `version`, skompiluje plugin i uruchomi testy jednostkowe na każdej wersji API z `paperApiVersions`. Dopiero gdy wszystkie przejdą, opublikuje jeden release z plikiem `FineHomes-<wersja>.jar` i jego sumą SHA-256.
+
+Jeden release to jedna wersja pluginu dla całego wspieranego zakresu Minecrafta. Tytuł wydania podaje zakres, np. „Fine Homes 1.2.0 (Minecraft 26.1-26.3)”, a opis zaczyna się od tabeli wersji, po której idzie sekcja z `CHANGELOG.md` (bez niej wydanie się nie opublikuje).
+
+**Wersje Minecrafta** ustawiasz w jednym miejscu, `paperApiVersions` w `gradle.properties`. Korzystają z niego CI i Wydanie:
+- **Nowa wersja** (np. 26.4): dopisz jej API na końcu listy. Od następnego wydania trafi do testów, tytułu i tabeli.
+- **Porzucenie najstarszej wersji**: usuń ją z listy i ustaw `paperApiVersion` oraz `api-version` w `plugin.yml` na nową najstarszą. Starsze wydania zostają na GitHubie jako archiwum dla tej wersji.
+- Opublikowanych wydań nie nadpisujesz. Poprawka to nowa wersja PATCH, np. 1.2.1.
+
+**Wersje testowe**: `version=1.3.0-beta.1` i tag `v1.3.0-beta.1`. Wydanie dostaje oznaczenie pre-release i nie zmienia „Latest”.
 
 ## Licencja
 
